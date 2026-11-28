@@ -39,11 +39,11 @@ Below about 1.0 a barbell lift's lightest week can't fit a real session (one 75%
 
 **Within a session:**
 - Barbell lifts use two fixed weights: 75% (sets of 4–6) and 85% (sets of 2–4), alternating, polarized across the block: about 45% of reps at 85% in Intro, 41% in Load and 38% in Peak, so heavy reps rise about 10% per cycle while the extra 20% of volume goes mostly to 75%. In Peak, low-volume deadlift and squat sessions can be singles plus 85% sets only.
-- Top singles go after the first 75% set: one in each cycle's rank-3 week, two in its rank-4 week, and one in the block's last week. They climb by cycle, 90% in Intro, 92.5% in Load and 95% in Peak. Percentages stay tied to your training max for the whole block, so each step should feel about as hard as strength rises. A single only steps up if the last one was RPE 8 or easier; otherwise it holds at that %. There's no max test.
+- Top singles go after the first 75% set: one in each cycle's rank-3 week, two in its rank-4 week, and one in the block's last week. They climb by cycle, 90% in Intro, 92.5% in Load and 95% in Peak. Percentages stay tied to the max you entered for the whole block, so each step should feel about as hard as strength rises. A single only steps up if the last one was RPE 8 or easier; otherwise it holds at that %. There's no max test.
 - Kettlebell: double 53s (% from max reps via the NSCA table) with single-arm 70 lb sets between them.
 - Every set is a third to two-thirds of the reps possible at its weight.
 - Back-to-back sets at the same weight differ by at least 20% (for example 6, 4, 6, 4), and each lift's total reps change by at least 20% from week to week, following the wave's direction and keeping each cycle's 1-2-3-4 order. Each week also has at least 20% more reps than the same-ranked week of the previous cycle.
-- Loads round half-up to 5 lb from the training maxes you enter in Setup.
+- Loads round half-up to 5 lb from the maxes you enter in Setup; every percentage is of that number (100%), so enter a max you could hit today, not a goal.
 
 **Stops:** bench and squat moderate sets run on a fixed interval (2:00 / 2:30) and stop after any set whose fastest rep is more than 15% slower than set 1's (adjustable). Deadlift and kettlebell sets stop above RPE 8.
 
