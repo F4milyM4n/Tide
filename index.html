@@ -73,6 +73,12 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;b
 .set{grid-template-columns:86px minmax(0,1fr) minmax(0,1fr)}.set .k small{font-weight:600;color:var(--mut)}
 .set.hv .k{color:var(--warn)}.hvt{color:var(--warn)}
 tr.cur td{background:var(--sea2)}
+.sl{display:block;margin-top:12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}.slh{display:flex;justify-content:space-between;align-items:baseline}.slh b{font-variant-numeric:tabular-nums}
+.slt{position:relative;height:28px;margin:4px 12px 0}.slt:before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--line)}
+.slf{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--mut)}.slt i{position:absolute;top:10px;width:2px;height:8px;margin-left:-1px;background:var(--line)}
+.slk{position:absolute;top:3px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--card);border:2px solid var(--mut);transition:transform .15s}
+.sl.live .slf{background:var(--sea)}.sl.live .slk{background:var(--sea);border-color:var(--sea);transform:scale(1.25)}.sl:focus-visible .slk{outline:2px solid var(--sea);outline-offset:2px}
+.sll{display:flex;justify-content:space-between;color:var(--mut)}.sl.live .slhint{color:var(--sea)}
 </style>
 </head>
 <body>
@@ -92,12 +98,25 @@ tr.cur td{background:var(--sea2)}
 {
 /* ---------- Tide wave engine (pure; no DOM) ---------- */
 const RANK=[0,.15,.22,.28,.35];
-const CYC=[{name:'Intro',mult:1,order:[1,2,3,4]},{name:'Load',mult:1.2,order:[1,3,4,2]},{name:'Taper',mult:1.44,order:[3,4,2,1]}];
+const CYC=[{name:'Intro',mult:1,order:[1,2,3,4]},{name:'Load',mult:1.2,order:[1,3,4,2]},{name:'Peak',mult:1.44,order:[3,4,2,1]}];
+/* Reps rise 20% per cycle; the Peak cycle's 4th-ranked week (week 10) is the block's peak, then weeks 11-12 drop. */
 const PEAK=1.44*.35;
 const WEEKS=Array.from({length:12},(_,i)=>{const ci=Math.floor(i/4),pos=i%4,rank=CYC[ci].order[pos];return{w:i+1,ci,pos,rank,cycle:CYC[ci].name,frac:CYC[ci].mult*RANK[rank]/PEAK}});
 /* Soviet ratios across the week's lifts, and the same ratios inverted for each lift's heavy share. */
-const SHARE={deadlift:.15,squat:.22,bench:.28,kb:.35},HSHARE={deadlift:.35,squat:.28,bench:.22,kb:.15};
-const RAMP=[.85,.87,.90,.92];
+/* Each lift's peak-week INOL is set individually (settings.peak); suggested ranges below. */
+/* Nine settings per lift (Low 1-3, Medium 4-6, High 7-9): [first value, step, default]. Barbell settings below 1.0 change nothing (smallest real session). */
+const PEAK_STEPS={deadlift:[1.0,.05,1.0],squat:[1.0,.1,1.2],bench:[1.1,.1,1.5],kb:[1.35,.1,1.75],hiit:[16,2,22]};
+const stepVals=k=>{const[a,s]=PEAK_STEPS[k];return Array.from({length:9},(_,i)=>Math.round((a+s*i)*100)/100)};
+const PEAK_RANGE=Object.fromEntries(['deadlift','squat','bench','kb'].map(k=>{const v=stepVals(k);return[k,[v[0],PEAK_STEPS[k][2],v[8]]]}));/* [min, default, max] */
+const HSHARE={deadlift:.35,squat:.28,bench:.22,kb:.15};
+/* Barbell lifts: fixed 75% and 85% foundation; 85% share 45 -> 41 -> 38% across Intro, Load, Peak (heavy reps +10%/cycle, total reps +20%/cycle).
+   Top singles: see TOP below. */
+const MOD=.75,HEAVY=.85,HSPLIT={Intro:.45,Load:.41,Peak:.38};/* polarized: heavy reps rise ~10% a cycle while volume rises 20%, so the extra volume goes to 75% */
+/* Top singles climb by cycle (90 -> 92.5 -> 95% of the block's starting e1RM) so they stay about equally hard as strength rises:
+   one in each cycle's rank-3 week, two in its rank-4 week, and one in the Peak cycle's last week. */
+const TOP={Intro:.9,Load:.925,Peak:.95};
+function topSingles(W){const p=TOP[W.cycle];if(W.cycle==='Peak'&&W.pos===3)return[p];return W.rank===4?[p,p]:W.rank===3?[p]:[]}
+const RAMP=[HEAVY,.9,.925,.95];
 /* Reps to failure -> fraction of 1RM (NSCA table). */
 const RM=[[1,100],[2,95],[3,93],[4,90],[5,87],[6,85],[7,83],[8,80],[9,77],[10,75],[11,70],[12,67],[15,65],[20,58],[30,45]];
 function repsToPct(r){if(r<=1)return 1;for(let i=1;i<RM.length;i++){const[a,pa]=RM[i-1],[b,pb]=RM[i];if(r<=b)return(pa+(pb-pa)*(r-a)/(b-a))/100}return .45}
@@ -128,9 +147,10 @@ function pickTotal(raw,heavy,prev,table,dir){const ts=Object.keys(table).map(Num
 function interleave(mod,heavy){const out=[],h=[...heavy];mod.forEach(r=>{out.push({k:'mod',r});if(h.length)out.push({k:'heavy',r:h.shift()})});h.forEach(r=>out.push({k:'heavy',r}));return out}
 const LIFTS=['deadlift','bench','squat','kb'];
 /* Whole block: every lift, every week. */
-function blockPlan(se){const L=se.blockLen,T=se.cap/SHARE.bench,prev={},out=[];
+function blockPlan(se){const L=se.blockLen,pk=se.peak||{},prev={},out=[];
   for(let w=1;w<=L;w++){const W=WEEKS[w-1],row={...W,lifts:{}};
-    for(const id of LIFTS){const kb=id==='kb',inol=T*W.frac*SHARE[id];
+    for(const id of LIFTS){const kb=id==='kb',inol=(pk[id]??PEAK_RANGE[id][1])*W.frac;
+      if(!kb){row.lifts[id]=barbellWeek(se,id,W,w,inol,prev);continue}
       const mp=kb?repsToPct(se.kb.modMax):.75,mmax=kb?se.kb.modMax:10,[mn,mx]=setRange(mmax);
       const hp=kb?repsToPct(se.kb.heavyMax):RAMP[W.pos],hmax=kb?se.kb.heavyMax:pctToReps(hp);
       const h=heavyWork(inol*HSHARE[id],hp,hmax,kb?1:2),tab=seqTable(mn,mx);
@@ -140,8 +160,34 @@ function blockPlan(se){const L=se.blockLen,T=se.cap/SHARE.bench,prev={},out=[];
         actual:tot/(100-100*mp)+h.inol}}
     out.push(row)}
   return out}
+/* One barbell lift for one week: 75% sets (4-6), 85% sets (2-4), and any top singles.
+   Picks the 75%/85% totals nearest the INOL target with ~45% of reps at 85%, keeping the week's
+   total reps at least 20% from last week's and moving with the wave. */
+const WR=2;/* weight on hitting the cycle's 85% share vs the week's rep target */
+function barbellWeek(se,id,W,w,inol,prev){const e=se.e1rm[id],tops=topSingles(W),c=p=>1/(100-100*p);
+  const [mn,mx]=setRange(pctToReps(MOD)),[hn,hx]=setRange(pctToReps(HEAVY)),tm=seqTable(mn,mx),th=seqTable(hn,hx);
+  /* reps (not INOL) scale with the cycle: size the week at Intro's mix, then split it at this cycle's mix */
+  const hs0=HSPLIT[W.cycle],hi=HSPLIT.Intro,rest=Math.max(0,inol-tops.reduce((s,p)=>s+c(p),0)),R=rest/((1-hi)*c(MOD)+hi*c(HEAVY)),x=(1-hs0)*R,y=hs0*R;
+  const dir=w>1?Math.sign(W.frac-WEEKS[w-2].frac):0,p0=prev[id]??null,hist=(prev['_'+id]||[]).filter(h=>h.ci===W.ci),same=(prev['_'+id]||[]).find(h=>h.ci===W.ci-1&&h.rank===W.rank);let best=null;
+  for(const strict of[true,false]){if(best)break;
+    for(const a of[...(tops.length?[0]:[]),...Object.keys(tm).map(Number)])for(const b of[0,...Object.keys(th).map(Number)]){if(!a&&!b)continue;if(!a&&!tops.length)continue;const t=a+b+tops.length;
+      if(strict&&p0!=null&&(!d20(p0,t)||(dir&&Math.sign(t-p0)!==dir)))continue;
+      /* keep the cycle's order: more reps than every lighter week in this cycle, fewer than every heavier one */
+      if(strict&&hist.some(h=>Math.sign(t-h.t)!==Math.sign(W.rank-h.rank)))continue;
+      /* each cycle carries 20% more reps than the last, week for week at the same rank */
+      if(strict&&same&&t<Math.round(same.t*1.2))continue;
+      const cost=2*Math.abs(t-x-y-tops.length)+Math.abs(a-x)+Math.abs(b-y)+WR*Math.abs(b/(a+b)-hs0)+(a?0:3);
+      if(!best||cost<best.cost)best={cost,a,b}}}
+  const{a,b}=best;prev[id]=a+b+tops.length;(prev['_'+id]=prev['_'+id]||[]).push({ci:W.ci,rank:W.rank,t:prev[id]});
+  const load=r5(e*MOD),hload=Math.max(r5(e*HEAVY),load+5);
+  const topL=tops.map(p=>({pct:p,load:Math.max(r5(e*p),hload+5)}));
+  const hs=b?th[b]:[],h={pct:HEAVY,max:pctToReps(HEAVY),mn:hn,mx:hx,reps:b,sets:hs,inol:b*c(HEAVY)};
+  const ms=a?tm[a]:[],seq=interleave(ms,hs).map(q=>({...q,load:q.k==='mod'?load:hload}));
+  seq.splice(a?1:0,0,...topL.map(t=>({k:'heavy',r:1,top:true,pct:t.pct,load:t.load})));
+  return{id,inol,target:inol,mp:MOD,mn,mx,load,hload,mod:ms,modReps:a,h,tops:topL,tot:a+b+tops.length,seq,
+    actual:a*c(MOD)+b*c(HEAVY)+tops.reduce((s,p)=>s+c(p),0)}}
 /* Readiness tiers. Reduced: about 20% fewer moderate reps, one heavy set. Minimum: one heavy set, nothing else. */
-function tierRx(rx,tier){if(tier==='full')return rx;const tab=seqTable(rx.mn,rx.mx);
+function tierRx(rx,tier){if(tier==='full')return rx;rx={...rx,tops:[]};const tab=seqTable(rx.mn,rx.mx);
   if(tier==='reduced'){const ts=Object.keys(tab).map(Number).filter(t=>t<=Math.max(rx.mn,Math.round(rx.modReps*.8)));const t=ts.length?Math.max(...ts):rx.mn;
     const hs=[rx.h.mn];return{...rx,mod:tab[t],modReps:t,h:{...rx.h,reps:rx.h.mn,sets:hs},tot:t+rx.h.mn,seq:interleave(tab[t],hs)}}
   return{...rx,mod:[],modReps:0,h:{...rx.h,reps:rx.h.mn,sets:[rx.h.mn]},tot:rx.h.mn,seq:[{k:'heavy',r:rx.h.mn}]}}
@@ -154,10 +200,10 @@ function hiitPlan(se){const RK=[0,.15,.22,.28,.35],ws=WEEKS.slice(0,se.blockLen)
   for(const W of ws){const base=se.hiitPeak*RK[5-W.rank]/.35;
     const b=pick(base*INT.split.B,pb,null),d=pick(base*INT.split.D,pd,Math.floor(b/1.2+1e-9));out.B.push(b);out.D.push(d);pb=b;pd=d}
   return out}
-if(typeof module!=='undefined')module.exports={hiitPlan,INT,WEEKS,CYC,SHARE,HSHARE,RAMP,repsToPct,pctToReps,setRange,seqTable,heavyWork,blockPlan,tierRx};
+if(typeof module!=='undefined')module.exports={PEAK_STEPS,stepVals,TOP,barbellWeek,topSingles,MOD,HEAVY,hiitPlan,INT,WEEKS,CYC,PEAK_RANGE,HSHARE,RAMP,repsToPct,pctToReps,setRange,seqTable,heavyWork,blockPlan,tierRx};
 
 /* ---------- app ---------- */
-const VERSION='2.0.0',KEY='tide.v2',OLDKEY='tide.v1';
+const VERSION='2.1.0',KEY='tide.v2',OLDKEY='tide.v1';
 const BUMP={bench:5,squat:10,deadlift:10};
 const LIFT={squat:'Squat',bench:'Bench press',deadlift:'Deadlift',kb:'Kettlebell clean & press'};
 const HEAVY_REST=180;
@@ -174,19 +220,26 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const mmss=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
-const pct=x=>Math.round(x*100)+'%';
+const pct=x=>Math.round(x*200)/2+'%';
 const $=id=>document.getElementById(id);
 
-const DEF=()=>({settings:{tmIs90:true,e1rm:{squat:390/.9,bench:250/.9,deadlift:395/.9},vl:15,bar:45,blockLen:12,cap:1.7,hiitPeak:22,
+const DEF=()=>({settings:{tmIs90:true,e1rm:{squat:390/.9,bench:250/.9,deadlift:395/.9},vl:15,bar:45,blockLen:12,peak:{deadlift:1.0,squat:1.2,bench:1.5,kb:1.75},hiitPeak:22,
   kb:{modLabel:'2 × 53 lb',modLoad:53,modMax:12,heavyLabel:'70 lb',heavyLoad:70,heavyMax:5}},
-  rev:2,wave:{block:1,week:1},logs:[],vbase:{},dens:{},flags:{bump:{},kb:false},body:[],draft:{}});
+  rev:4,wave:{block:1,week:1},logs:[],vbase:{},dens:{},flags:{bump:{},kb:false},body:[],draft:{}});
 let st;
 function load(){let d=DEF();try{const raw=localStorage.getItem(KEY);
   if(raw){const p=JSON.parse(raw);d={...d,...p,settings:{...d.settings,...p.settings,kb:{...d.settings.kb,...(p.settings&&p.settings.kb||{})}},flags:{...d.flags,...p.flags}};
-    /* preview builds defaulted to volume 1.4 and a 10% stop; move untouched defaults to 1.7 and 15% */
-    if(!p.rev){if(d.settings.cap===1.4)d.settings.cap=1.7;if(d.settings.vl===10)d.settings.vl=15}}
+    /* earlier builds defaulted to a 10% velocity stop; move it to 15% */
+    if(!p.rev&&d.settings.vl===10)d.settings.vl=15;
+    /* rev 3 rescaled volume (75/85 base, lighter final cycle): the old 1.7 default becomes 1.4 */
+    /* rev 4: one volume level became a peak INOL per lift; start everyone at the defaults */
+    if((p.rev||0)<4){d.settings.peak={...DEF().settings.peak};delete d.settings.cap}
+    d.settings.peak={...DEF().settings.peak,...(d.settings.peak||{})};
+    /* snap saved values to the nine slider settings */
+    const snap=(k,v)=>stepVals(k).reduce((b,x)=>Math.abs(x-v)<Math.abs(b-v)?x:b);
+    for(const k of ['deadlift','squat','bench','kb'])d.settings.peak[k]=snap(k,d.settings.peak[k]);d.settings.hiitPeak=snap('hiit',d.settings.hiitPeak)}
   else{const old=localStorage.getItem(OLDKEY);if(old){const o=JSON.parse(old),os=o.settings||{};
-    d.settings={...d.settings,tmIs90:os.tmIs90??true,e1rm:{...d.settings.e1rm,...(os.e1rm||{})},vl:(os.vl&&os.vl!==10)?os.vl:15,bar:os.bar||45};
+    d.settings={...d.settings,tmIs90:true,e1rm:{...d.settings.e1rm,...(os.e1rm||{})},vl:(os.vl&&os.vl!==10)?os.vl:15,bar:os.bar||45};
     d.logs=(o.logs||[]).map(l=>({...l,v1:true}));d.body=o.body||[];d.dens=o.dens||{}}}}catch(e){}return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 st=load();
@@ -201,14 +254,20 @@ const plan=()=>blockPlan(st.settings);
 /* ---------- wave progression ---------- */
 function rollWeek(){const w=st.wave,se=st.settings,msgs=[];
   if(w.week<se.blockLen){w.week++;return msgs}
-  for(const l of Object.keys(st.flags.bump||{})){if(st.flags.bump[l]){se.e1rm[l]+=BUMP[l];msgs.push(`${LIFT[l]} e1RM +${BUMP[l]} lb`)}}
+  for(const l of Object.keys(st.flags.bump||{})){if(st.flags.bump[l]){se.e1rm[l]+=BUMP[l];msgs.push(`${LIFT[l]} +${BUMP[l]} lb`)}}
   if(st.flags.kb){se.kb.heavyMax++;msgs.push(`${se.kb.heavyLabel}: max reps now ${se.kb.heavyMax}`)}
   st.flags={bump:{},kb:false};w.block++;w.week=1;msgs.unshift(`Block ${w.block-1} complete. Volume resets for block ${w.block}.`);
   return msgs}
 
 /* ---------- prescriptions ---------- */
-function presc(k,tier){const s=S[k],W=curWeek(),base=plan()[st.wave.week-1].lifts[s.lift],rx=tierRx(base,tier),o={k,s,W,tier,rx};
-  o.items=rx.seq.map(q=>({...q,load:q.k==='mod'?rx.load:rx.hload}));
+/* Singles only climb (90 -> 92.5 -> 95%) while they stay at RPE 8 or easier: if the last logged single for this lift was above RPE 8, hold at its %. */
+function lastSingle(k){for(let i=st.logs.length-1;i>=0;i--){const l=st.logs[i];if(l.v1||l.k!==k)continue;const t=l.sets.filter(x=>x.top&&x.reps&&x.x).pop();if(t)return t}return null}
+function gateTops(rx,k,lift){if(!rx.tops||!rx.tops.length)return rx;const last=lastSingle(k);if(!last||!(last.x>8)||!last.pct)return rx;
+  const cap=last.pct,e=st.settings.e1rm[lift];if(rx.tops.every(t=>t.pct<=cap))return rx;
+  const fix=t=>t.pct>cap?{...t,pct:cap,load:Math.max(r5(e*cap),rx.hload+5)}:t;
+  return{...rx,gated:{cap,rpe:last.x},tops:rx.tops.map(fix),seq:rx.seq.map(q=>q.top?fix(q):q)}}
+function presc(k,tier){const s=S[k],W=curWeek(),base=plan()[st.wave.week-1].lifts[s.lift],rx=s.kb?tierRx(base,tier):gateTops(tierRx(base,tier),k,s.lift),o={k,s,W,tier,rx};
+  o.items=rx.seq.map(q=>({...q,load:q.load??(q.k==='mod'?rx.load:rx.hload)}));
   o.dens=s.dens&&tier!=='minimum'?{...s.dens,min:tier==='full'?10:6}:null;
   o.cond=tier==='minimum'?null:tier==='reduced'?{type:'z2',min:15}:s.cond==='hiit'?{type:'hiit',n:hiitPlan(st.settings)[k][st.wave.week-1],w:INT.w,r:INT.r}:{type:'z2',min:s.z2};
   return o}
@@ -252,19 +311,20 @@ function tideStrip(){const L=st.settings.blockLen,ws=WEEKS.slice(0,L);
 
 function sessLine(k){const o=presc(k,'full'),rx=o.rx;
   return o.s.kb?`${esc(st.settings.kb.modLabel)}: ${setsTxt(rx.mod)} · ${esc(st.settings.kb.heavyLabel)}: ${setsTxt(rx.h.sets)} per arm`
-    :`${setsTxt(rx.mod)} @ ${rx.load} · heavy ${setsTxt(rx.h.sets)} @ ${rx.hload}`}
+    :`${setsTxt(rx.mod)} @ ${rx.load} · heavy ${setsTxt(rx.h.sets)} @ ${rx.hload}${topTxt(rx)}`}
+const topTxt=rx=>(rx.tops||[]).length?' · singles '+rx.tops.map(t=>t.load).join(', '):'';
 /* next session: first not done this week, skipping squat the day after deadlift (and the reverse) */
 function nextUp(){const dk=doneKeys(),todo=ORDER.filter(k=>!dk.includes(k));if(!todo.length)return null;
   const last=st.logs[st.logs.length-1],y=new Date();y.setDate(y.getDate()-1);
   const recent=last&&(last.date===iso(new Date())||last.date===iso(y))?last.k:null;
   const clash=k=>(recent==='A'&&k==='C')||(recent==='C'&&k==='A');
   return todo.find(k=>!clash(k))||todo[0]}
-function vToday(){const nx=nextUp(),dk=doneKeys(),W=curWeek(),hp=RAMP[W.pos];
+function vToday(){const nx=nextUp(),dk=doneKeys(),W=curWeek(),tops=topSingles(W);
   const list=ORDER.map((k,i)=>{const done=dk.includes(k);
     return`<button class="sess ${k===nx?'next':''}" data-open="${k}"><span class="d">${i+1}</span><span class="n"><b>${S[k].name}</b><span class="mut">${sessLine(k)}</span></span>${done?`<span class="tag done">Done</span>`:k===nx?'<span class="tag">Next up</span>':''}</button>`}).join('');
   const left=4-dk.length;
   return`${notices.map(n=>`<div class="note">${esc(n)}</div>`).join('')}
-  <div class="card"><h2>Week ${st.wave.week}: ${W.cycle}</h2><p class="mut" style="margin:0">Volume ${pct(W.frac)} of the block's peak · moderate sets at 75% · heavy sets at ${pct(hp)} (kettlebell: the ${esc(st.settings.kb.heavyLabel)})</p>${tideStrip()}</div>
+  <div class="card"><h2>Week ${st.wave.week}: ${W.cycle}</h2><p class="mut" style="margin:0">Volume ${pct(W.frac)} of the block's peak · barbell sets at 75% and 85%${tops.length?` · ${tops.length>1?tops.length+' top singles':'top single'} at ${pct(tops[0])}`:''}${W.cycle==='Peak'&&W.pos===3?' (last week of the block)':''} · kettlebell heavy: the ${esc(st.settings.kb.heavyLabel)}</p>${tideStrip()}</div>
   ${list}
   <p class="mut">Train in any order, on any days. Next up follows the list, but skips squat the day after deadlift (and the reverse) to spare your low back.</p>
   <div class="card"><div class="row sp"><span class="mut">${left} session${left===1?'':'s'} left in this week. The wave advances when all four are done, however many days that takes.</span>
@@ -279,10 +339,12 @@ function vSession(k){
   <p class="mut" style="margin-top:8px">${view.tier==='full'?'Everything as written.':view.tier==='reduced'?'About 20% fewer moderate reps, one heavy set, easy SkiErg only. Still counts toward the wave.':'One heavy set at RPE 7 or less, then stop. Counts if you do it.'}</p></div>`;
   const isKb=!!s.kb,xLab=i=>o.items[i].k==='heavy'||s.stop==='rpe'?'RPE':'Fastest rep m/s';
   const wu=isKb?'':warmups(rx.load).map(x=>`<span>${x.w} × ${x.r}</span>`).join('');
-  const rows=o.items.map((q,i)=>`<div class="set ${q.k==='heavy'?'hv':''}" data-set="${i}"><span class="k">${q.k==='heavy'?'Heavy':'Set'} ${i+1}<br><small>${q.r}${isKb&&q.k==='heavy'?'/arm':''} @ ${isKb?esc(q.k==='heavy'?st.settings.kb.heavyLabel:st.settings.kb.modLabel):q.load}</small></span><label>Reps<input inputmode="numeric" id="s${i}r" value="${v('s'+i+'r')}"></label><label>${xLab(i)}<input inputmode="decimal" id="s${i}x" value="${v('s'+i+'x')}"></label></div>`).join('');
+  const rows=o.items.map((q,i)=>`<div class="set ${q.k==='heavy'?'hv':''}" data-set="${i}"><span class="k">${q.top?'Single':q.k==='heavy'?'Heavy':'Set'} ${i+1}<br><small>${q.r}${isKb&&q.k==='heavy'?'/arm':''} @ ${isKb?esc(q.k==='heavy'?st.settings.kb.heavyLabel:st.settings.kb.modLabel):q.load}</small></span><label>Reps<input inputmode="numeric" id="s${i}r" value="${v('s'+i+'r')}"></label><label>${xLab(i)}<input inputmode="decimal" id="s${i}x" value="${v('s'+i+'x')}"></label></div>`).join('');
   h+=`<div class="card"><h3>1 · ${isKb?'Clean &amp; press':'Main lift'}</h3>
   ${rx.mod.length?`<div class="big">${esc(modLabel(o))}</div><p>${setsTxt(rx.mod)} ${isKb?'doubles':'reps'} <span class="mut">· ${pct(rx.mp)} · sets of ${rx.mn}–${rx.mx}${isKb?'':' · '+plates(rx.load)}</span></p>`:''}
   <p><b class="hvt">Heavy:</b> ${setsTxt(rx.h.sets)}${isKb?' per arm':''} @ ${esc(heavyLabel(o))} <span class="mut">· ${pct(rx.h.pct)}${isKb?'':' · '+plates(rx.hload)}</span></p>
+  ${rx.gated?`<p class="mut">Singles held at ${pct(rx.gated.cap)}: your last one was RPE ${rx.gated.rpe}.</p>`:''}
+  ${(rx.tops||[]).map(t=>`<p><b class="hvt">Single:</b> 1 @ ${t.load} lb <span class="mut">· ${pct(t.pct)} · ${plates(t.load)}</span></p>`).join('')}
   ${wu?`<p class="mut" style="margin-bottom:0">Warm-up</p><div class="warm">${wu}</div>`:''}
   <p class="mut">${isKb?`Double clean &amp; press sets on a ${mmss(s.every)} clock; each heavy set is single-arm, both arms, then rest about ${mmss(HEAVY_REST)}. Stop if a set goes above RPE 8.`:s.stop==='vbt'?`One moderate set every ${mmss(s.every)}. ${esc(s.pair)}. Heavy sets go where listed, with about ${mmss(HEAVY_REST)} rest. Stop the moderate sets after any set whose fastest rep is more than ${st.settings.vl}% slower than set 1's.`:`Full rest. ${esc(s.pair)}. Heavy sets go where listed. Stop after any set above RPE 8.`}</p>
   <div class="row" style="margin-bottom:8px"><button class="btn sm" data-timer="sets">Start set timer</button></div>
@@ -310,14 +372,11 @@ function liveFeedback(){const k=view.sess;if(!k)return;const o=presc(k,view.tier
   document.querySelectorAll('.set').forEach(r=>r.classList.toggle('off',stop>=0&&+r.dataset.set>stop));
   if(s.stop==='vbt'&&v1)m.push(`<p class="mut" style="margin-top:8px">Velocity cutoff: ${(v1*(1-st.settings.vl/100)).toFixed(2)} m/s</p>`);
   if(stop>=0)m.push(`<div class="note">Set ${stop+1} hit the stop rule. The rest of today's sets are done.</div>`);
-  if(!s.kb){const hv=o.items.map((q,i)=>({q,i})).filter(z=>z.q.k==='heavy'&&+d['s'+z.i+'r']&&+d['s'+z.i+'x']).pop();
-    if(hv){const reps=+d['s'+hv.i+'r'],rpe=+d['s'+hv.i+'x'],p=rpePct(reps,rpe);
-      if(p){const est=hv.q.load/(p/100),e=st.settings.e1rm[s.lift];if(Math.abs(est-e)>=5)m.push(`<p class="mut">That heavy set estimates your 1RM at ${Math.round(est)} (plan uses ${Math.round(e)}). <button class="btn sm alt" id="rebase" data-est="${est.toFixed(1)}">Use ${Math.round(est)}</button></p>`)}}}
   $('setMsg').innerHTML=m.join('')}
 
 function saveSession(){
   const k=view.sess,s=S[k],o=presc(k,view.tier),d=collect(),W=o.W,se=st.settings;
-  const sets=o.items.map((q,i)=>({k:q.k,load:q.load,plan:q.r,reps:+d['s'+i+'r']||0,x:+d['s'+i+'x']||0}));
+  const sets=o.items.map((q,i)=>({k:q.k,load:q.load,plan:q.r,...(q.top?{top:true,pct:q.pct}:{}),reps:+d['s'+i+'r']||0,x:+d['s'+i+'x']||0}));
   const log={id:Date.now(),date:iso(new Date()),k,block:st.wave.block,week:st.wave.week,tier:view.tier,sets,notes:d.notes||''};
   let counted=view.tier!=='minimum'||sets.some(x=>x.k==='heavy'&&x.reps>0);
   const heavy=sets.filter(x=>x.k==='heavy'&&x.reps>0);
@@ -332,19 +391,19 @@ function saveSession(){
   save();view.sess=null;view.tab='today';toast(counted?'Saved. Counts toward this week.':'Saved, but not counted toward the wave.');render()}
 
 function vPlan(){const se=st.settings,P=plan(),L=se.blockLen;
-  const tbl=id=>{const kb=id==='kb';const rows=P.map(W=>{const x=W.lifts[id];return`<tr class="${W.w===st.wave.week?'cur':''}"><td>${W.w}</td><td>${W.cycle}</td><td>${setsTxt(x.mod)}</td><td>${setsTxt(x.h.sets)}${kb?'/arm':''} @ ${kb?esc(se.kb.heavyLabel):pct(x.h.pct)}</td><td>${x.actual.toFixed(2)}</td></tr>`}).join('');
+  const tbl=id=>{const kb=id==='kb';const rows=P.map(W=>{const x=W.lifts[id];return`<tr class="${W.w===st.wave.week?'cur':''}"><td>${W.w}</td><td>${W.cycle}</td><td>${setsTxt(x.mod)}</td><td>${setsTxt(x.h.sets)}${kb?'/arm':''}</td>${kb?'':`<td>${x.tops.length?x.tops.map(t=>Math.round(t.pct*1000)/10).join(' · '):'—'}</td>`}<td>${x.actual.toFixed(2)}</td></tr>`}).join('');
     const x0=P[0].lifts[id];
-    return`<div class="card"><div class="row sp"><h3>${LIFT[id]}</h3><span class="mut">${kb?`${esc(se.kb.modLabel)} (${pct(x0.mp)}) · heavy ${esc(se.kb.heavyLabel)}`:`e1RM ${Math.round(se.e1rm[id])} · ${x0.load} lb at 75%`}</span></div>
-    <div class="scroll"><table><tr><th>Wk</th><th>Cycle</th><th>${kb?'Doubles':'Sets at 75%'}</th><th>Heavy</th><th>INOL</th></tr>${rows}</table></div>
-    ${kb?'':`<p class="mut" style="margin:8px 0 0">Heavy loads: ${RAMP.map(r=>`${pct(r)} = ${Math.max(r5(se.e1rm[id]*r),x0.load+5)}`).join(' · ')}</p>`}</div>`};
+    return`<div class="card"><div class="row sp"><h3>${LIFT[id]}</h3><span class="mut">${kb?`${esc(se.kb.modLabel)} (${pct(x0.mp)}) · heavy ${esc(se.kb.heavyLabel)}`:`TM ${Math.round(se.e1rm[id]*.9)} · ${x0.load} lb at 75%`}</span></div>
+    <div class="scroll"><table><tr><th>Wk</th><th>Cycle</th><th>${kb?'Doubles':'75%'}</th><th>${kb?'Heavy':'85%'}</th>${kb?'':'<th>Singles %</th>'}<th>INOL</th></tr>${rows}</table></div>
+    ${kb?'':`<p class="mut" style="margin:8px 0 0">Loads: ${RAMP.map(r=>`${pct(r)} = ${r===HEAVY?x0.hload:Math.max(r5(se.e1rm[id]*r),x0.hload+5)}`).join(' · ')}</p>`}</div>`};
   const HP=hiitPlan(se),hi=P.map((W,i)=>`<tr class="${W.w===st.wave.week?'cur':''}"><td>${W.w}</td><td>${W.cycle}</td><td>${HP.B[i]}</td><td>${HP.D[i]}</td><td>${mmss(HP.B[i]*INT.w+(HP.B[i]-1)*INT.r)}</td></tr>`).join('');
   const days=ORDER.map((k,i)=>`<tr><td>${i+1}</td><td style="text-align:left;white-space:normal">${S[k].name}${S[k].dens?` → ${S[k].dens.a} + ${S[k].dens.b}`:''} → SkiErg ${S[k].cond==='hiit'?'intervals':S[k].z2+' min easy'}</td></tr>`).join('');
-  return`<h2>The plan</h2><p class="mut">A ${L}-week block of 4-week cycles: Intro (lightest to heaviest week), Load (+20%), Taper (+44%, ending light). Each lift's reps change at least 20% week to week, and back-to-back sets differ by at least 20% too.</p>
+  return`<h2>The plan</h2><p class="mut">A ${L}-week block of 4-week cycles: Intro (lightest to heaviest week), Load (+20%), Peak (+44%, ending light). Each lift's reps change at least 20% week to week, and back-to-back sets differ by at least 20% too.</p>
   <div class="card"><h3>Week: four sessions, any days</h3><table>${days}</table>
-  <p class="mut" style="margin:8px 0 0">Volume share of the week: deadlift 15%, squat 22%, bench 28%, clean &amp; press 35%. Heavy share of each lift, inverted: 35, 28, 22, 15%. Heavy sets ramp 85 → 87 → 90 → 92% through each cycle. Bench peaks at INOL ${se.cap}.</p></div>
+  <p class="mut" style="margin:8px 0 0">Each lift's volume is set by its own peak-week INOL (week 10): deadlift ${se.peak.deadlift}, squat ${se.peak.squat}, bench ${se.peak.bench}, clean &amp; press ${se.peak.kb}. The lightest week is about 0.3× that and the block averages about 0.6×. Barbell lifts: sets at 75% and 85%, 85% share 45 → 41 → 38% across Intro, Load and Peak, so heavy reps rise about 10% a cycle while total reps rise 20%. Top singles: one in each cycle's rank-3 week and two in its rank-4 week, plus one in the block's last week; 90% in Intro, 92.5% in Load, 95% in Peak. Percentages stay tied to your training max for the whole block, so as you get stronger, each step should feel about the same. Singles only step up while the last one was RPE 8 or easier; otherwise they hold at that %. The end-of-block increase raises your training max.</p></div>
   ${['deadlift','squat','bench','kb'].map(tbl).join('')}
   <div class="card"><h3>SkiErg intervals</h3><p class="mut">${INT.w} s hard / ${INT.r} s easy, by feel. Rounds mirror the lifting wave: the heaviest lifting week gets the fewest rounds and the lightest gets the most, with no +20% per cycle. Split 56% bench day / 44% clean &amp; press day. Weekly peak: ${se.hiitPeak} rounds.</p><div class="scroll"><table><tr><th>Wk</th><th>Cycle</th><th>Bench day</th><th>C&amp;P day</th><th>Longest</th></tr>${hi}</table></div></div>
-  <div class="card"><h3>Progression</h3><p>End of the block: a heavy single at 92% or more, at RPE 8 or easier, adds ${BUMP.bench} lb (bench) or ${BUMP.squat} lb (squat, deadlift) to that lift's e1RM. Volume then resets.</p><p>Kettlebells: if every ${esc(se.kb.heavyLabel)} set in the last week was done at RPE 7 or easier, its max reps goes up by one, which adds heavy reps next block.</p><p style="margin:0">Density: when a 10-minute total reaches 120% of its baseline, add load.</p></div>`}
+  <div class="card"><h3>Progression</h3><p>End of the block: any heavy set or single in the last week at RPE 8 or easier adds ${BUMP.bench} lb (bench) or ${BUMP.squat} lb (squat, deadlift) to that lift's max. Volume then resets.</p><p>Kettlebells: if every ${esc(se.kb.heavyLabel)} set in the last week was done at RPE 7 or easier, its max reps goes up by one, which adds heavy reps next block.</p><p style="margin:0">Density: when a 10-minute total reaches 120% of its baseline, add load.</p></div>`}
 
 function lastWatts(k){const l=st.logs.slice().reverse().find(l=>!l.v1&&l.k===k&&l.cond&&l.cond.watts);return l?`Last time: ${l.cond.watts} W over ${l.cond.n} rounds. `:''}
 function logDetail(l){if(l.v1){let det='';
@@ -362,14 +421,21 @@ function vLog(){
   ${body?`<div class="scroll"><table><tr><th>Date</th><th>Weight</th><th>Waist</th></tr>${body}</table></div>`:''}</div>
   <div class="card"><h3>Sessions</h3>${logs?`<div class="scroll"><table>${logs}</table></div>`:'<p class="mut">No sessions yet.</p>'}</div>`}
 
-function vSetup(){const se=st.settings,tm=l=>Math.round(se.tmIs90?se.e1rm[l]*.9:se.e1rm[l]),k=se.kb;
+/* Hold-to-adjust sliders: nine settings in Low / Medium / High zones. The track ignores touches until held still ~0.4 s, so scrolling past can't move it. */
+const ZONES=['Low −','Low','Low +','Medium −','Medium','Medium +','High −','High','High +'];
+const fmtV=(k,v)=>k==='hiit'?String(v):(+v).toFixed(2);
+const slider=(k,label,val)=>{const vals=stepVals(k);let i=vals.findIndex(v=>Math.abs(v-val)<1e-9);if(i<0)i=vals.reduce((b,v,j)=>Math.abs(v-val)<Math.abs(vals[b]-val)?j:b,0);
+  return`<div class="sl" tabindex="0" role="slider" aria-label="${label}" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${i}" data-sl="${k}" data-i="${i}"><span class="slh">${label}<span><b data-out>${fmtV(k,vals[i])}</b> <small class="mut" data-zone>${ZONES[i]}</small></span></span>
+  <div class="slt"><div class="slf" style="width:${i/8*100}%"></div>${vals.map((_,j)=>`<i style="left:${j/8*100}%"></i>`).join('')}<div class="slk" style="left:${i/8*100}%"></div></div>
+  <span class="sll"><small>${fmtV(k,vals[0])}</small><small class="slhint">Hold to adjust</small><small>${fmtV(k,vals[8])}</small></span></div>`};
+function vSetup(){const se=st.settings,tm=l=>Math.round(se.e1rm[l]*.9),k=se.kb;
   return`<h2>Setup</h2>
   <div class="card"><h3>Training maxes</h3><div class="g3">${['squat','bench','deadlift'].map(l=>`<label>${LIFT[l]}<input inputmode="decimal" data-tm="${l}" value="${tm(l)}"></label>`).join('')}</div>
-  <label class="chk"><input type="checkbox" id="tm90" ${se.tmIs90?'checked':''}> Training max is 90% of 1RM</label>
-  <p class="mut" style="margin-top:8px">e1RM used: ${['squat','bench','deadlift'].map(l=>`${LIFT[l]} ${Math.round(se.e1rm[l])}`).join(' · ')}</p></div>
-  <div class="card"><h3>Block</h3><div class="g2"><label>Block length<select id="blen">${[4,8,12].map(n=>`<option value="${n}" ${se.blockLen===n?'selected':''}>${n} weeks</option>`).join('')}</select></label><label>Volume level (bench peak INOL)<input inputmode="decimal" id="cap" value="${se.cap}"></label></div>
-  <label style="margin-top:8px">SkiErg interval peak (rounds per week)<input inputmode="numeric" id="hpk" value="${se.hiitPeak}"></label>
-  <p class="mut" style="margin-top:8px">4 weeks = Intro; 8 = Intro + Load; 12 = Intro + Load + Taper. Volume level scales every lift together; 1.7 is the starting point. If your heavy-set e1RM hasn't risen by the end of a block, raise it 0.2; if you aren't recovering, lower it 0.2. Interval peak: 22 rounds averages about 8 minutes of hard work a week.</p></div>
+</div>
+  <div class="card"><h3>Block</h3><div class="g2"><label>Block length<select id="blen">${[4,8,12].map(n=>`<option value="${n}" ${se.blockLen===n?'selected':''}>${n} weeks</option>`).join('')}</select></label></div>
+  <p class="mut" style="margin:10px 0 4px">Peak-week INOL per lift</p>${['deadlift','squat','bench','kb'].map(l=>slider(l,l==='kb'?'Clean &amp; press':LIFT[l],se.peak[l])).join('')}
+  ${slider('hiit','SkiErg interval peak (rounds)',se.hiitPeak)}
+  <p class="mut" style="margin-top:8px">4 weeks = Intro; 8 = Intro + Load; 12 = Intro + Load + Peak. Each slider has nine settings in Low, Medium and High zones; hold it still for a moment, then slide. Defaults: deadlift 1.00, squat 1.20, bench 1.50, clean &amp; press 1.75. Between blocks, move one lift one or two notches at a time: raise it if that lift's singles got easier, or stalled while you felt fine; lower it if joints complain or you're dragging. Interval peak (default 22): the block averages about 0.7× that in rounds a week, so 22 is about 8 minutes of hard work weekly. Below 16 the lightest days can't change by 20%; at 32 the longest day is 19 rounds. Raise it by 2–4 if your watts at the same effort keep rising; lower it if lifting suffers the day after.</p></div>
   <div class="card"><h3>Kettlebells</h3><div class="g2"><label>Main bells<input id="kbml" value="${esc(k.modLabel)}"></label><label>Max reps with them<input inputmode="numeric" id="kbmm" value="${k.modMax}"></label>
   <label>Heavy bell<input id="kbhl" value="${esc(k.heavyLabel)}"></label><label>Max reps per arm<input inputmode="numeric" id="kbhm" value="${k.heavyMax}"></label></div></div>
   <div class="card"><h3>Velocity stop and bar</h3><div class="g2"><label>Velocity stop %<input inputmode="decimal" id="vl" value="${se.vl}"></label><label>Bar weight lb<input inputmode="decimal" id="barw" value="${se.bar}"></label></div></div>
@@ -393,7 +459,6 @@ $('app').addEventListener('click',e=>{
   if(t.dataset.tier){if(view.sess){st.draft[view.sess]=collect();save()}view.tier=t.dataset.tier;render();return}
   if(t.id==='adv'){twoTap(t,()=>{const m=rollWeek();save();notices=['Moved to the next week. '+m.join(' · ')];render()});return}
   if(t.id==='saveS'){saveSession();return}
-  if(t.id==='rebase'){const l=S[view.sess].lift;st.settings.e1rm[l]=+t.dataset.est;st.draft[view.sess]=collect();save();toast(`${LIFT[l]} e1RM set to ${Math.round(+t.dataset.est)}`);render();return}
   if(t.dataset.timer){const o=presc(view.sess,view.tier),s=o.s,x=t.dataset.timer;
     if(x==='sets')startTimer(`${s.name} sets`,o.items.map((q,i)=>({s:q.k==='heavy'?HEAVY_REST:s.every,label:`${q.k==='heavy'?'Heavy':'Set'} ${i+1} of ${o.items.length}: ${q.r}${s.kb&&q.k==='heavy'?'/arm':''} @ ${s.kb?(q.k==='heavy'?st.settings.kb.heavyLabel:st.settings.kb.modLabel):q.load}`})));
     if(x==='dens')startTimer('Density block',PH.count(o.dens.min,`${o.dens.a} + ${o.dens.b}`));
@@ -404,13 +469,10 @@ $('app').addEventListener('click',e=>{
   if(t.id==='imp'){try{const p=JSON.parse($('bk').value);if(!p.settings||!p.wave||p.wave.block==null)throw 0;st={...DEF(),...p};save();toast('Backup restored');render()}catch(err){toast('That backup could not be read')}return}
   if(t.id==='reset'){twoTap(t,()=>{st=DEF();save();toast('Reset');render()});return}
 });
-$('app').addEventListener('input',e=>{if(view.sess){st.draft[view.sess]=collect();save();liveFeedback()}});
+$('app').addEventListener('input',e=>{const t=e.target;if(view.sess){st.draft[view.sess]=collect();save();liveFeedback()}});
 $('app').addEventListener('change',e=>{const t=e.target,se=st.settings,n=+t.value;if(view.sess)return;
-  if(t.dataset.tm){if(n>0)se.e1rm[t.dataset.tm]=se.tmIs90?n/.9:n}
-  else if(t.id==='tm90'){for(const l in se.e1rm){const tm=se.tmIs90?se.e1rm[l]*.9:se.e1rm[l];se.e1rm[l]=t.checked?tm/.9:tm}se.tmIs90=t.checked}
+  if(t.dataset.tm){if(n>0)se.e1rm[t.dataset.tm]=n/.9}
   else if(t.id==='blen'){se.blockLen=n;if(st.wave.week>n)st.wave.week=n}
-  else if(t.id==='cap'){if(n>=.6&&n<=2.5)se.cap=n;else{toast('Volume level must be 0.6–2.5');render();return}}
-  else if(t.id==='hpk'){if(n>=8&&n<=60)se.hiitPeak=Math.round(n)}
   else if(t.id==='kbml'){if(t.value.trim())se.kb.modLabel=t.value.trim();const m=t.value.match(/(\d+)\s*lb/);if(m)se.kb.modLoad=+m[1]}
   else if(t.id==='kbhl'){if(t.value.trim())se.kb.heavyLabel=t.value.trim();const m=t.value.match(/(\d+)\s*lb/);if(m)se.kb.heavyLoad=+m[1]}
   else if(t.id==='kbmm'){if(n>=3&&n<=30)se.kb.modMax=Math.round(n)}
@@ -424,10 +486,23 @@ $('app').addEventListener('change',e=>{const t=e.target,se=st.settings,n=+t.valu
 
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
-}
-</script>
-</body>
-</html>
+
+/* slider gestures */
+(()=>{let g=null;const set=(el,i)=>{const k=el.dataset.sl,vals=stepVals(k);el.dataset.i=i;el.querySelector('[data-out]').textContent=fmtV(k,vals[i]);el.querySelector('[data-zone]').textContent=ZONES[i];
+    el.querySelector('.slf').style.width=i/8*100+'%';el.querySelector('.slk').style.left=i/8*100+'%'};
+  const commit=el=>{const k=el.dataset.sl,v=stepVals(k)[+el.dataset.i],se=st.settings;if(k==='hiit')se.hiitPeak=v;else se.peak[k]=v;save();toast(`${k==='hiit'?'Interval peak':LIFT[k]} set to ${fmtV(k,v)}`)};
+  const end=()=>{if(!g)return;clearTimeout(g.t);if(g.live){g.el.classList.remove('live');if(+g.el.dataset.i!==g.i0)commit(g.el)}g=null};
+  $('app').addEventListener('pointerdown',e=>{const el=e.target.closest('.sl');if(!el)return;
+    g={el,x0:e.clientX,y0:e.clientY,i0:+el.dataset.i,live:false,id:e.pointerId,w:el.querySelector('.slt').getBoundingClientRect().width};
+    g.t=setTimeout(()=>{if(!g)return;g.live=true;el.classList.add('live');try{el.setPointerCapture(g.id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},400)});
+  $('app').addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;
+    if(!g.live){if(Math.hypot(dx,dy)>8){clearTimeout(g.t);g=null}return}
+    e.preventDefault();const i=Math.max(0,Math.min(8,g.i0+Math.round(dx/(g.w/8))));if(i!==+g.el.dataset.i)set(g.el,i)});
+  ['pointerup','pointercancel'].forEach(t=>$('app').addEventListener(t,e=>{if(g&&e.pointerId===g.id)end()}));
+  $('app').addEventListener('contextmenu',e=>{if(e.target.closest('.sl'))e.preventDefault()});
+  $('app').addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.sl');if(!el||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    const i=Math.max(0,Math.min(8,+el.dataset.i+(e.key==='ArrowRight'?1:-1)));if(i!==+el.dataset.i){set(el,i);commit(el)}e.preventDefault()});
+})();
 }
 </script>
 </body>
