@@ -8,10 +8,10 @@ Four sessions per wave week, on any days. "Next up" follows this order but skips
 
 | # | Session |
 |---|---|
-| 1 | Deadlift → pull-ups + floor push-ups density → SkiErg 20 min easy |
-| 2 | Bench press → skull crushers + curls density → power sets |
-| 3 | Squat → SkiErg 35 min easy |
-| 4 | Kettlebell clean & press → ring rows + curls density → power sets |
+| 1 | Deadlift → pull-ups + floor push-ups density → SkiErg 20 min easy (conditioning instead in big weeks) |
+| 2 | Bench press → skull crushers + curls density → conditioning |
+| 3 | Squat → SkiErg 35 min easy (conditioning instead in the biggest weeks) |
+| 4 | Kettlebell clean & press → ring rows + curls density → conditioning |
 
 **Block:** 4, 8 or 12 weeks, built from 4-week cycles. Weekly volume follows the Soviet ratios 15 / 22 / 28 / 35% across each cycle's four weeks, in these orders:
 
@@ -31,7 +31,7 @@ A 4-week block is Intro; 8 weeks adds Load; 12 weeks adds Peak. Total reps rise 
 | Squat | 1.0–1.8 in steps of 0.1 | 1.2 |
 | Bench | 1.1–1.9 in steps of 0.1 | 1.5 |
 | Clean & press | 1.35–2.15 in steps of 0.1 | 1.75 |
-| Power sets weekly peak reps | 220–380 in steps of 20 | 240 |
+| Conditioning reps per 4 weeks | 500–1,300 in steps of 100 | 800 |
 
 Each setting is a hold-to-adjust slider with nine notches (Low −, Low, Low +, Medium −, … High +): hold it still for about half a second, then slide, so scrolling past can't change it.
 
@@ -49,7 +49,7 @@ Below about 1.0 a barbell lift's lightest week can't fit a real session (one 75%
 
 **Readiness tiers:** Full; Reduced (about 20% fewer moderate reps, one heavy set, easy SkiErg); Minimum (one heavy set at RPE ≤ 7, nothing else). Full and Reduced count toward the wave; Minimum counts if the heavy set is done.
 
-**Power sets (bench and clean & press days):** every minute on the minute, one explosive set at max power, in the style of StrongFirst A+A. Choose the exercise in Setup: SkiErg pulls (4–7 per set), kettlebell swings (5–10) or kettlebell snatches (3–6); the rep range per set is editable. Swings and snatches can be bilateral or unilateral; unilateral sets run in left/right pairs with the same reps on each side, one side per minute, so both sides get equal work and the 20% rule applies between pairs. Back-to-back sets (or pairs) differ by 20%+. Weekly reps mirror the lifting wave (the heaviest lifting week gets the fewest) and repeat each cycle with no +20% growth (effort is autoregulated), split 56% bench day / 44% clean & press day; each day changes 20%+ week to week, moves with the wave, keeps its cycle's order, and the clean & press day stays 20%+ below the bench day. The weekly peak (the block's biggest week) is a slider, 220–380 reps in steps of 20, default 240; every setting keeps every session above 40 reps (the smallest session, a clean & press day in each cycle's heaviest lifting week, is about 19% of the peak). Stop early if a set's peak watts drop below 90% of the day's best (SkiErg) or a set loses its snap (kettlebell). Log best peak watts on the SkiErg; for kettlebells, progress is a heavier bell at the same reps.
+**Conditioning (StrongFirst-style density sets):** one set every 30 s by default (45 s, or 60 s for double bells, selectable), a fixed set size (SkiErg 5 pulls, swings 10, snatches 5 per side; editable), paced by the talk test: start the next set only if you could say a full sentence, otherwise skip one. Swings and snatches can be bilateral or unilateral; unilateral sets alternate sides set to set (an even number of sets). The volume is a 4-week total (slider 500–1,300 in steps of 100, default 800: 25–65% of Simple & Sinister's 2,000 a month, since Tide adds it to four lifting days; above about 1,380 four sessions can't hold the biggest week), spread over the weeks by the Soviet ratios mirrored to the lifting wave (the heaviest lifting week gets the least) and repeated every cycle. Each week splits into 1–4 sessions of 60–140 reps (snapped to whole sets), consecutive sessions 20%+ apart, using the fewest sessions within about 10% of the week's target: bench first, then clean & press, deadlift and squat; on deadlift and squat days a session replaces that day's Zone 2. A bench or clean & press day without a session (the lightest week has only one) gets 20 minutes of easy Zone 2 instead. Weekly totals change 20%+ week to week, move with the wave and keep each cycle's order. On the SkiErg, stop if peak watts drop below 90% of the day's best. Like Simple & Sinister, volume does not grow from block to block; progress comes from load. In the block's last week, that week's biggest conditioning session opens with a check: its first 100 reps (or the whole session if it's smaller) at the usual sets and pace under the talk test. On the SkiErg, log their average watts (the app shows the last check); with kettlebells, if the talk test held easily, the app reminds you to go up a bell next block. Unusual set sizes (for example 7 per side) may need a higher total to keep every rule.
 
 **Week advancement:** not tied to the calendar. The wave advances once all four sessions of the current week are counted. "Skip to next week" forces it.
 
