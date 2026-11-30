@@ -9,9 +9,9 @@ Four sessions per wave week, on any days. "Next up" follows this order but skips
 | # | Session |
 |---|---|
 | 1 | Deadlift → pull-ups + floor push-ups density → SkiErg 20 min easy |
-| 2 | Bench press → skull crushers + curls density → SkiErg intervals |
+| 2 | Bench press → skull crushers + curls density → power sets |
 | 3 | Squat → SkiErg 35 min easy |
-| 4 | Kettlebell clean & press → ring rows + curls density → SkiErg intervals |
+| 4 | Kettlebell clean & press → ring rows + curls density → power sets |
 
 **Block:** 4, 8 or 12 weeks, built from 4-week cycles. Weekly volume follows the Soviet ratios 15 / 22 / 28 / 35% across each cycle's four weeks, in these orders:
 
@@ -31,7 +31,7 @@ A 4-week block is Intro; 8 weeks adds Load; 12 weeks adds Peak. Total reps rise 
 | Squat | 1.0–1.8 in steps of 0.1 | 1.2 |
 | Bench | 1.1–1.9 in steps of 0.1 | 1.5 |
 | Clean & press | 1.35–2.15 in steps of 0.1 | 1.75 |
-| SkiErg interval peak | 16–32 rounds in steps of 2 | 22 |
+| Power sets weekly peak reps | 220–380 in steps of 20 | 240 |
 
 Each setting is a hold-to-adjust slider with nine notches (Low −, Low, Low +, Medium −, … High +): hold it still for about half a second, then slide, so scrolling past can't change it.
 
@@ -49,7 +49,7 @@ Below about 1.0 a barbell lift's lightest week can't fit a real session (one 75%
 
 **Readiness tiers:** Full; Reduced (about 20% fewer moderate reps, one heavy set, easy SkiErg); Minimum (one heavy set at RPE ≤ 7, nothing else). Full and Reduced count toward the wave; Minimum counts if the heavy set is done.
 
-**SkiErg intervals:** 30 s hard / 60 s easy, by feel. Rounds mirror the lifting wave: each week takes the opposite volume rank (heaviest lifting week = fewest rounds, lightest = most), with no +20% per cycle, because the effort is self-regulated and fitness shows up as more watts at the same effort. The week's rounds are split 56% bench day / 44% clean & press day; each day's rounds change at least 20% week to week, and the clean & press day stays at least 20% below the bench day. Default weekly peak 22 rounds: bench day 5–12 rounds, clean & press day 4–10, about 8 minutes of hard work a week on average. Intervals always come after the lifts. Average watts can be logged for each session. The interval peak setting (rounds in the biggest week, split 56/44 between bench and clean & press days) runs 16–32 in steps of 2, default 22: below 16 the light days can't change by 20%.
+**Power sets (bench and clean & press days):** every minute on the minute, one explosive set at max power, in the style of StrongFirst A+A. Choose the exercise in Setup: SkiErg pulls (4–7 per set), kettlebell swings (5–10) or kettlebell snatches (3–6); the rep range per set is editable. Swings and snatches can be bilateral or unilateral; unilateral sets run in left/right pairs with the same reps on each side, one side per minute, so both sides get equal work and the 20% rule applies between pairs. Back-to-back sets (or pairs) differ by 20%+. Weekly reps mirror the lifting wave (the heaviest lifting week gets the fewest) and repeat each cycle with no +20% growth (effort is autoregulated), split 56% bench day / 44% clean & press day; each day changes 20%+ week to week, moves with the wave, keeps its cycle's order, and the clean & press day stays 20%+ below the bench day. The weekly peak (the block's biggest week) is a slider, 220–380 reps in steps of 20, default 240; every setting keeps every session above 40 reps (the smallest session, a clean & press day in each cycle's heaviest lifting week, is about 19% of the peak). Stop early if a set's peak watts drop below 90% of the day's best (SkiErg) or a set loses its snap (kettlebell). Log best peak watts on the SkiErg; for kettlebells, progress is a heavier bell at the same reps.
 
 **Week advancement:** not tied to the calendar. The wave advances once all four sessions of the current week are counted. "Skip to next week" forces it.
 
