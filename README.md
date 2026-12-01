@@ -4,16 +4,18 @@ A dependency-free progressive web app for Delta 20 wave training: squat, bench p
 
 ## The week
 
-Four sessions per wave week, on any days. Each day pairs one lower-body and one upper-body lift: a **volume** session for one and an **intensity** session for the other.
+Four sessions per wave week. Days 1–2 are the heavy days (intensity for squat and deadlift), days 3–4 the volume days. Each day pairs one lower-body and one upper-body lift, one in a volume session and one in an intensity session; squat and deadlift alternate, as do clean & press and bench.
 
 | # | Main lifts | Density (6 min) | Conditioning |
 |---|---|---|---|
-| 1 | Deadlift volume + clean & press intensity | Pull-ups + hanging knee raises | Zone 2, 20 min |
-| 2 | Bench volume + squat intensity | Skull crushers + curls | Kettlebell intervals |
-| 3 | Squat volume + bench intensity | Split squats + suitcase carries | Zone 2, 20 min (SkiErg intervals in a split week) |
-| 4 | Clean & press volume + deadlift intensity | Ring rows + curls | Zone 2, 20 min |
+| 1 | Deadlift intensity + bench volume | Pull-ups + hanging knee raises | Zone 2, 20 min |
+| 2 | Squat intensity + clean & press volume | Split squats + suitcase carries | Zone 2, 20 min (SkiErg intervals in a split week) |
+| 3 | Deadlift volume + bench intensity | Ring rows + curls | Zone 2, 20 min |
+| 4 | Squat volume + clean & press intensity | Skull crushers + curls | Kettlebell intervals |
 
-**Between volume sets:** deadlift, a Turkish get-up (1 per side; or push-ups or ab wheel; skip it before a heavy set); bench and squat, ring rows; clean & press, goblet squats (5, light bell).
+**Why this order:** heavy work comes after the longest rest (ideally two rest days before day 1 and one between days 2 and 3); volume at 75% tolerates the fatigue later in the week. Single-leg work and carries follow the short squat-intensity session, usually before a rest day, and the kettlebell intervals end the week, so no density or conditioning work loads the next session's barbell lift. Any order still works: if deadlift or squat intensity comes within two days of lower-body volume or kettlebell intervals, the session shows a short-gap note: do the first 75% set and switch to Reduced if it feels slow.
+
+**Between volume sets:** bench, ring rows; clean & press, goblet squats (5, light bell); deadlift, a Turkish get-up (1 per side, light; skip it before the last few sets since bench intensity follows); squat, ring rows.
 
 **Warm-up** for each barbell lift: 5 reps at 50%, 3 at 60%, 2 at 70%.
 
@@ -55,7 +57,7 @@ Between blocks, move the setting one notch: up if lifts got easier or faster and
 ## Conditioning
 
 - Intervals: 10 swings (or 5 snatches per side) per set, one set every 30 s (45 or 60 s optional) at a talk-test pace. Swings by default, snatches in each cycle's lightest lifting week (or alternate weekly, swings only, snatches only).
-- Volume is one setting, interval sets per 4 weeks: 64 / 77 / 88 / 112 (default 64). Each week gets 35 / 28 / 22 / 15% of it, mirrored to the lifting, so the lightest lifting week gets the most. A week uses the fewest sessions of 10–24 sets (5–12 min), two sessions at least 20% apart: the larger with the kettlebell on day 2, the smaller on the SkiErg (5 pulls per set, editable) on day 3, so swings and squat volume don't stack and hinge work isn't on back-to-back days. On the SkiErg, stop if peak watts drop below 90% of the day's best.
+- Volume is one setting, interval sets per 4 weeks: 64 / 77 / 88 / 112 (default 64). Each week gets 35 / 28 / 22 / 15% of it, mirrored to the lifting, so the lightest lifting week gets the most. A week uses the fewest sessions of 10–24 sets (5–12 min), two sessions at least 20% apart: the larger with the kettlebell on day 4, the smaller on the SkiErg (5 pulls per set, editable) on day 2, so hinge-heavy intervals never come the day before a heavy deadlift or squat session. On the SkiErg, stop if peak watts drop below 90% of the day's best.
 
 | Setting | Weeks with a second session | Hard : easy days per 4 weeks |
 |---|---|---|
@@ -72,7 +74,7 @@ At the end of a block, any 85% or 90% set in the last week at RPE ≤ 8 adds 5 l
 
 **Week advancement:** the wave advances once all four sessions are counted; "Skip to next week" forces it.
 
-**Upgrading from v2:** maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
+**Upgrading:** v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
 
 ## Deploy
 
