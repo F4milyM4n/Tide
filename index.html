@@ -60,9 +60,27 @@ textarea{min-height:90px;font-size:13px}
 .warm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.warm span{background:var(--sea2);border-radius:8px;padding:4px 8px;font-size:14px;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mut);font-weight:600}
 .scroll{overflow-x:auto}
-#tbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--ink);color:var(--bg);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
-#tbar[hidden]{display:none}#tbar .tl{flex:1;font-size:14px;line-height:1.25}#tbar .tt{font-size:34px;font-weight:700}
-#tbar .btn{background:var(--sea2);color:var(--ink)}
+#tbar{position:fixed;inset:0;z-index:9;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) calc(14px + env(safe-area-inset-bottom));overflow:auto}
+#tbar[hidden]{display:none}#tbar .tw{display:flex;flex-direction:column;gap:10px;flex:1;max-width:720px;width:100%;margin:0 auto}
+#tbar .ttop{display:flex;justify-content:space-between;align-items:center;font-size:clamp(18px,5vw,28px)}
+#tbar .tlb{font-size:clamp(22px,7vw,44px);font-weight:700;line-height:1.15;text-align:center}
+#tbar .tt{font-size:min(27vw,30vh);font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#tbar .tnext{font-size:clamp(16px,4.5vw,24px);text-align:center;opacity:.75;min-height:1.2em}
+#tbar .tbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+#tbar .btn{background:var(--sea2);color:var(--ink);font-size:20px;padding:16px;min-height:56px}
+#tbar .tmin{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:8px 12px;font-size:16px}
+#tbar.mini{inset:auto 0 0 0;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));overflow:visible}
+#tbar.mini .tw{flex-direction:row;align-items:center;gap:10px}#tbar.mini .ttop{order:3;flex:none}#tbar.mini .ttop b{display:none}#tbar.mini .tmin{font-size:14px;padding:8px 10px}
+#tbar.mini .tlb{display:none}#tbar.mini .tt{font-size:34px;flex:1;text-align:left}#tbar.mini .tnext,#tbar.mini #tcnt{display:none}
+#tbar.mini .tbtns{order:2;margin:0;grid-template-columns:auto auto}#tbar.mini .btn{font-size:15px;padding:8px 12px;min-height:0}
+.cnt{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.cnt .ex{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:8px;font-size:clamp(16px,4.5vw,22px)}
+.cnt .ex b{font-variant-numeric:tabular-nums}.cnt .st{background:var(--sea2);color:var(--ink);border:0;border-radius:10px;width:44px;height:44px;font-size:24px;font-weight:700}
+.cnt .rv{min-width:2.2em;text-align:center;font-weight:700}
+.cnt .sum{font-size:clamp(18px,5vw,26px);text-align:center}.cnt .sum b{font-size:1.3em}
+.cnt .row2{display:grid;grid-template-columns:1fr 3fr;gap:10px}
+.cnt .add{background:var(--hot);color:#fff;border:0;border-radius:14px;font-size:clamp(24px,7vw,36px);font-weight:800;min-height:clamp(84px,14vh,140px)}
+.cnt .undo{background:none;border:1px solid currentColor;color:inherit;border-radius:14px;font-size:18px}
 #toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;max-width:90vw;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -92,7 +110,11 @@ tr.cur td{background:var(--sea2)}
   </nav>
 </header>
 <main id="app"></main>
-<div id="tbar" hidden><div class="tl"><b id="tttl"></b><br><span id="tlab"></span></div><div class="tt" id="ttime">0:00</div><button class="btn sm" id="tpause">Pause</button><button class="btn sm" id="tstop">Stop</button></div>
+<div id="tbar" hidden><div class="tw">
+  <div class="ttop"><b id="tttl"></b><button class="tmin" id="tmin" aria-label="Shrink timer">Shrink</button></div>
+  <div class="tlb" id="tlab"></div><div class="tt" id="ttime">0:00</div><div class="tnext" id="tnext"></div>
+  <div id="tcnt"></div>
+  <div class="tbtns"><button class="btn" id="tpause">Pause</button><button class="btn" id="tstop">Stop</button></div></div></div>
 <div id="toast" role="status"></div>
 <script>
 {
@@ -111,6 +133,8 @@ const PEAK_RANGE=Object.fromEntries(['deadlift','squat','bench','kb'].map(k=>{co
 const HSHARE={deadlift:.35,squat:.28,bench:.22,kb:.15};
 /* Barbell lifts: fixed 75% and 85% foundation; 85% share 45 -> 41 -> 38% across Intro, Load, Peak (heavy reps +10%/cycle, total reps +20%/cycle).
    Top singles: see TOP below. */
+/* set sizes: 3-6 at 75%, 2-3 at 85% */
+const MOD_RANGE=[3,6],HEAVY_RANGE=[2,3];
 const MOD=.75,HEAVY=.85,HSPLIT={Intro:.45,Load:.41,Peak:.38};/* polarized: heavy reps rise ~10% a cycle while volume rises 20%, so the extra volume goes to 75% */
 /* Top singles climb by cycle (90 -> 92.5 -> 95% of the block's starting e1RM) so they stay about equally hard as strength rises:
    one in each cycle's rank-3 week, two in its rank-4 week, and one in the Peak cycle's last week. */
@@ -165,7 +189,7 @@ function blockPlan(se){const L=se.blockLen,pk=se.peak||{},prev={},out=[];
    total reps at least 20% from last week's and moving with the wave. */
 const WR=2;/* weight on hitting the cycle's 85% share vs the week's rep target */
 function barbellWeek(se,id,W,w,inol,prev){const e=se.e1rm[id],tops=topSingles(W),c=p=>1/(100-100*p);
-  const [mn,mx]=setRange(pctToReps(MOD)),[hn,hx]=setRange(pctToReps(HEAVY)),tm=seqTable(mn,mx),th=seqTable(hn,hx);
+  const [mn,mx]=MOD_RANGE,[hn,hx]=HEAVY_RANGE,tm=seqTable(mn,mx),th=seqTable(hn,hx);
   /* reps (not INOL) scale with the cycle: size the week at Intro's mix, then split it at this cycle's mix */
   const hs0=HSPLIT[W.cycle],hi=HSPLIT.Intro,rest=Math.max(0,inol-tops.reduce((s,p)=>s+c(p),0)),R=rest/((1-hi)*c(MOD)+hi*c(HEAVY)),x=(1-hs0)*R,y=hs0*R;
   const dir=w>1?Math.sign(W.frac-WEEKS[w-2].frac):0,p0=prev[id]??null,hist=(prev['_'+id]||[]).filter(h=>h.ci===W.ci),same=(prev['_'+id]||[]).find(h=>h.ci===W.ci-1&&h.rank===W.rank);let best=null;
@@ -224,14 +248,14 @@ function condPlan(se){const RK=[0,.15,.22,.28,.35],total=se.hiitPeak,menu=INT.me
 if(typeof module!=='undefined')module.exports={PMODE,condTool,toolCfg,PEAK_STEPS,stepVals,TOP,barbellWeek,topSingles,MOD,HEAVY,condPlan,INT,WEEKS,CYC,PEAK_RANGE,HSHARE,RAMP,repsToPct,pctToReps,setRange,seqTable,heavyWork,blockPlan,tierRx};
 
 /* ---------- app ---------- */
-const VERSION='2.4.0',KEY='tide.v2',OLDKEY='tide.v1';
+const VERSION='2.5.0',KEY='tide.v2',OLDKEY='tide.v1';
 const BUMP={bench:5,squat:10,deadlift:10};
 const LIFT={squat:'Squat',bench:'Bench press',deadlift:'Deadlift',kb:'Kettlebell clean & press'};
 const HEAVY_REST=180;
 const S={
   A:{name:'Deadlift',lift:'deadlift',stop:'rpe',every:180,pair:'Turkish get-up, 1 per side, with a bell you could do 5 with (or push-ups or ab wheel) between sets; do it early in the rest, or skip it, before a heavy single',dens:{key:'A',a:'Pull-ups',b:'Push-ups (floor)'},cond:'z2',z2:20},
   B:{name:'Bench press',lift:'bench',stop:'vbt',every:120,pair:'Ring rows in each interval',dens:{key:'B',a:'Skull crushers',b:'Curls'},cond:'hiit'},
-  C:{name:'Squat',lift:'squat',stop:'vbt',every:150,pair:'Ring rows in each interval (not pull-ups: the carries load grip today)',dens:{key:'C',a:'Split squats',b:'Suitcase carries',bu:'trips',note:'Rear-foot-elevated split squats, 5–8 per leg (bodyweight or a light bell), alternating with suitcase carries, one bell (70 or 88) for 20 m each side. Log split squat reps (both legs) and carry trips (20 m = 1).'},cond:'z2',z2:35},
+  C:{name:'Squat',lift:'squat',stop:'vbt',every:150,pair:'Ring rows in each interval (not pull-ups: the carries load grip today)',dens:{key:'C',a:'Split squats',b:'Suitcase carries',bu:'trips',ar:6,br:2,note:'Rear-foot-elevated split squats, 5–8 per leg (bodyweight or a light bell), alternating with suitcase carries, one bell (70 or 88) for 20 m each side. Log split squat reps (both legs) and carry trips (20 m = 1).'},cond:'z2',z2:35},
   D:{name:'Kettlebell clean & press',lift:'kb',kb:true,stop:'rpe',every:90,pair:'Goblet squats, 5 with a light bell, in each interval',dens:{key:'D',a:'Ring rows',b:'Curls'},cond:'hiit'}
 };
 const ORDER=['A','B','C','D'];
@@ -321,17 +345,34 @@ const PH={
   emom:c=>c.sets.map((p,i)=>({s:c.every||30,label:`Set ${i+1} of ${c.sets.length}: ${p} ${PMODE[c.mode].unit}${c.uni?(i%2?' right':' left'):''}`})),
   count:(min,l)=>[{s:Math.round(min*60),label:l}]
 };
-function startTimer(title,phases){stopTimer(true);T={title,phases,i:0,end:Date.now()+phases[0].s*1000,paused:null,last:null};beep(1046,.3);
+function startTimer(title,phases,cnt){stopTimer(true);T={title,phases,i:0,end:Date.now()+phases[0].s*1000,paused:null,last:null,cnt:cnt||null};beep(1046,.3);$('tbar').classList.remove('mini');$('tmin').textContent='Shrink';drawCnt();
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{})}catch(e){}
   $('tbar').hidden=false;$('tpause').textContent='Pause';tick=setInterval(step,200);step()}
 function step(){if(!T||T.paused!=null)return;let rem=Math.ceil((T.end-Date.now())/1000);
   if(rem<=0){T.i++;if(T.i>=T.phases.length){beep(660,.7);$('tlab').textContent='Done';$('ttime').textContent='0:00';clearInterval(tick);tick=null;setTimeout(()=>{if(T&&T.i>=T.phases.length)stopTimer()},4000);return}
     T.end+=T.phases[T.i].s*1000;rem=Math.ceil((T.end-Date.now())/1000);beep(T.phases[T.i].rest?523:1046,.3)}
   else if(rem<=3&&rem!==T.last)beep(740,.08);
-  T.last=rem;$('tttl').textContent=T.title;$('tlab').textContent=T.phases[T.i].label;$('ttime').textContent=mmss(Math.max(rem,0))}
-function stopTimer(){clearInterval(tick);tick=null;T=null;$('tbar').hidden=true;try{wl&&wl.release()}catch(e){}wl=null}
+  T.last=rem;$('tttl').textContent=T.title;$('tlab').textContent=T.phases[T.i].label;$('ttime').textContent=mmss(Math.max(rem,0));const nx=T.phases[T.i+1];$('tnext').textContent=nx?`Next: ${nx.label}`:''}
+function stopTimer(){if(T&&T.cnt)T.cnt.done&&T.cnt.done(T.cnt);clearInterval(tick);tick=null;T=null;$('tbar').hidden=true;$('tcnt').innerHTML='';try{wl&&wl.release()}catch(e){}wl=null}
 $('tpause').onclick=()=>{if(!T)return;if(T.paused==null){T.paused=T.end-Date.now();$('tpause').textContent='Resume'}else{T.end=Date.now()+T.paused;T.paused=null;$('tpause').textContent='Pause';step()}};
 $('tstop').onclick=()=>stopTimer();
+$('tmin').onclick=()=>{const m=$('tbar').classList.toggle('mini');$('tmin').textContent=m?'Enlarge':'Shrink'};
+/* round counter: reps per round for each exercise (saved per block), one big tap per completed round */
+function drawCnt(){const c=T&&T.cnt;if(!c){$('tcnt').innerHTML='';return}
+  c.log=c.log||[];const tot=c.items.map((x,i)=>c.log.reduce((s,l)=>s+l[i],0));c.tot=tot;
+  $('tcnt').innerHTML=`<div class="cnt">${c.items.map((x,i)=>`<div class="ex"><span>${esc(x.name)}<br><small>${tot[i]} ${esc(x.unit||'reps')}</small></span><button class="st" data-cd="${i}" aria-label="Fewer per round">−</button><b class="rv">${x.r}</b><button class="st" data-cu="${i}" aria-label="More per round">+</button></div>`).join('')}
+  <div class="sum">Rounds <b>${c.rounds}</b>${c.target?` of ${c.target}`:''}</div>
+  <div class="row2"><button class="undo" data-cundo>Undo</button><button class="add" data-cadd>+ Round</button></div></div>`;
+  c.sync&&c.sync(c)}
+$('tcnt').addEventListener('click',e=>{const c=T&&T.cnt;if(!c)return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cadd!=null){c.log=c.log||[];c.log.push(c.items.map(x=>x.r));c.rounds++;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}
+  else if(b.dataset.cundo!=null){if(c.rounds){c.rounds--;(c.log||[]).pop()}}
+  else if(b.dataset.cu!=null){c.items[+b.dataset.cu].r++}
+  else if(b.dataset.cd!=null){const x=c.items[+b.dataset.cd];x.r=Math.max(1,x.r-1)}
+  if(c.key){st.cnt=st.cnt||{};st.cnt[c.key]=c.items.map(x=>x.r);save()}
+  drawCnt()});
+/* write counter totals into a session field, as if typed */
+function setField(id,val){const el=$(id);if(!el)return;el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}))}
 
 /* ---------- views ---------- */
 function header(){const w=st.wave,W=curWeek();$('wk').textContent=`Block ${w.block} · Week ${w.week} of ${st.settings.blockLen} · ${W.cycle}`;
@@ -394,7 +435,7 @@ function vSession(k){
     h+=`<div class="card"><h3>${n} · ${pm&&!ski?pm.name+(bell?` (${esc(bell)})`:''):'SkiErg'}</h3>${pm?`<div class="big">${c.sets.length} sets · ${mmss(c.sets.length*(c.every||30))}</div><p>${c.sets[0]} ${pm.unit}${c.uni?' per set, alternating left and right':' per set'} (${c.n} total), one set every ${c.every||30} s. Crisp and powerful, not all-out. Talk test: start the next set only if you could say a full sentence; if not, skip one set and continue. ${ski?`Stop if peak watts drop below ${Math.round(INT.stop*100)}% of today's best.`:'Stop if the sets lose their snap.'}</p>`:`<div class="big">${c.min} min easy</div><p>Conversational pace. Shallow hip hinge, drive with the lats.</p>`}
     <div class="row"><button class="btn sm" data-timer="cond">Start timer</button><label class="chk" style="margin:0"><input type="checkbox" id="condDone" ${d.condDone?'checked':''}> Done</label></div>
     ${pm&&c.check?`<div class="note">Block check: make the first ${c.check} sets today the check, same sets and pace, talk test throughout. ${ski?`Log their average watts.${lastCheck()}`:'If the talk test held easily, go up a bell for next block.'}</div>${ski?`<label>Check: average watts over the first ${c.check} sets<input inputmode="numeric" id="condChk" value="${v('condChk')}"></label>`:`<label class="chk"><input type="checkbox" id="condChkOk" ${d.condChkOk?'checked':''}> Talk test held easily for all ${c.check} sets: go up a bell</label>`}`:''}
-    ${pm?`<div class="g2" style="margin-top:8px">${ski?`<label>Best peak watts<input inputmode="numeric" id="condW" value="${v('condW')}"></label>`:''}<label>Sets skipped or stopped at (optional)<input inputmode="numeric" id="condStop" value="${v('condStop')}"></label></div><p class="mut" style="margin:6px 0 0">${ski?`${lastWatts(k)}Passing the talk test at higher watts is your progress.`:'Progress is passing the talk test with a heavier bell.'}</p>`:''}</div>`}
+    ${pm?`<div class="g2" style="margin-top:8px">${ski?`<label>Best peak watts<input inputmode="numeric" id="condW" value="${v('condW')}"></label>`:''}<label>Sets done (if not all)<input inputmode="numeric" id="condStop" value="${v('condStop')}"></label></div><p class="mut" style="margin:6px 0 0">${ski?`${lastWatts(k)}Passing the talk test at higher watts is your progress.`:'Progress is passing the talk test with a heavier bell.'}</p>`:''}</div>`}
   h+=`<div class="card"><label>Notes<textarea id="notes">${v('notes')}</textarea></label></div>
   <button class="btn hot" id="saveS" style="width:100%">Save session</button>`;
   return h}
@@ -509,8 +550,13 @@ $('app').addEventListener('click',e=>{
   if(t.id==='saveS'){saveSession();return}
   if(t.dataset.timer){const o=presc(view.sess,view.tier),s=o.s,x=t.dataset.timer;
     if(x==='sets')startTimer(`${s.name} sets`,o.items.map((q,i)=>({s:q.k==='heavy'?HEAVY_REST:s.every,label:`${q.k==='heavy'?'Heavy':'Set'} ${i+1} of ${o.items.length}: ${q.r}${s.kb&&q.k==='heavy'?'/arm':''} @ ${s.kb?(q.k==='heavy'?st.settings.kb.heavyLabel:st.settings.kb.modLabel):q.load}`})));
-    if(x==='dens')startTimer('Density block',PH.count(o.dens.min,`${o.dens.a} + ${o.dens.b}`));
-    if(x==='cond')startTimer(o.cond.type==='pulls'?PMODE[o.cond.mode].name:'SkiErg',o.cond.type==='pulls'?PH.emom(o.cond):PH.count(o.cond.min,'Easy pace'));return}
+    if(x==='dens'){const key='dens'+o.dens.key,sv=(st.cnt||{})[key]||[o.dens.ar||5,o.dens.br||5];
+      startTimer('Density block',PH.count(o.dens.min,`${o.dens.a} + ${o.dens.b}`),{key,rounds:0,items:[{name:o.dens.a,r:sv[0]},{name:o.dens.b,r:sv[1],unit:o.dens.bu}],
+        sync:c=>{if(c.rounds){setField('densA',c.tot[0]);setField('densB',c.tot[1])}}})}
+    if(x==='cond'){const c=o.cond,pm=c.type==='pulls'?PMODE[c.mode]:null;
+      startTimer(pm?pm.name:'SkiErg',pm?PH.emom(c):PH.count(c.min,'Easy pace'),pm?{rounds:0,target:c.sets.length,items:[{name:`${pm.unit[0].toUpperCase()+pm.unit.slice(1)} per set`,r:c.sets[0],unit:pm.unit}],
+        sync:k2=>{if(k2.rounds)setField('condStop',k2.rounds)},done:k2=>{if(k2.rounds>=k2.target){setField('condStop','');const el=$('condDone');if(el&&!el.checked){el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}))}}}}:null)}
+    return}
   if(t.dataset.del){twoTap(t,()=>{st.logs=st.logs.filter(l=>String(l.id)!==t.dataset.del);save();render()});return}
   if(t.id==='addBody'){const w=+$('bw').value||0,wa=+$('bwaist').value||0;if(!w&&!wa){toast('Enter a weight or waist');return}st.body.push({date:iso(new Date()),weight:w||null,waist:wa||null});save();render();return}
   if(t.id==='exp'){const s=JSON.stringify(st);$('bk').value=s;try{navigator.clipboard.writeText(s).then(()=>toast('Backup copied'),()=>toast('Select the text and copy it'))}catch(err){toast('Select the text and copy it')}return}
