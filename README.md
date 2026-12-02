@@ -56,15 +56,15 @@ Between blocks, move the setting one notch: up if lifts got easier or faster and
 
 ## Conditioning
 
-- Intervals: 10 swings (or 5 snatches per side) per set, one set every 30 s (45 or 60 s optional) at a talk-test pace. Swings by default, snatches in each cycle's lightest lifting week (or alternate weekly, swings only, snatches only).
-- Volume is one setting, interval sets per 4 weeks: 64 / 77 / 88 / 112 (default 64). Each week gets 35 / 28 / 22 / 15% of it, mirrored to the lifting, so the lightest lifting week gets the most. A week uses the fewest sessions of 10–24 sets (5–12 min), two sessions at least 20% apart: the larger with the kettlebell on day 4, the smaller on the SkiErg (5 pulls per set, editable) on day 2, so hinge-heavy intervals never come the day before a heavy deadlift or squat session. On the SkiErg, stop if peak watts drop below 90% of the day's best.
+- Intervals: 10 swings (or 5 snatches per side) per set, one set every 30 s (45 or 60 s optional) at a talk-test pace. Swings and snatches alternate weekly by default, so snatches come in smaller, more frequent doses (or swings only, snatches only, or snatches only in each cycle's lightest lifting week).
+- Volume is one setting, interval sets per 4 weeks: 50 / 59 / 74 / 94 (default 50). Each week gets 35 / 28 / 22 / 15% of it, mirrored to the lifting, so the lightest lifting week gets the most. A week uses the fewest sessions of 8–20 sets (4–10 min at 30 s), two sessions at least 20% apart: the larger with the kettlebell on day 4, the smaller on the SkiErg (5 pulls per set, editable) on day 2, so hinge-heavy intervals never come the day before a heavy deadlift or squat session. On the SkiErg, stop if peak watts drop below 90% of the day's best.
 
 | Setting | Weeks with a second session | Hard : easy days per 4 weeks |
 |---|---|---|
-| 64 | 0 | 4 : 12 |
-| 77 | 1 | 5 : 11 |
-| 88 | 2 | 6 : 10 |
-| 112 | 3 | 7 : 9 |
+| 50 | 0 | 4 : 12 |
+| 59 | 1 | 5 : 11 |
+| 74 | 2 | 6 : 10 |
+| 94 | 3 | 7 : 9 |
 
 - Every other day is Zone 2: 20 minutes minimum, SkiErg, ruck or brisk walk.
 
@@ -74,7 +74,7 @@ At the end of a block, any 85% or 90% set in the last week at RPE ≤ 8 adds 5 l
 
 **Week advancement:** the wave advances once all four sessions are counted; "Skip to next week" forces it.
 
-**Upgrading:** v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
+**Upgrading:** v3.2 maps the old interval settings notch for notch (64→50, 77→59, 88→74, 112→94) and switches the default snatch pattern to alternating weeks. v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
 
 ## Deploy
 
