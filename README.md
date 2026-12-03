@@ -6,28 +6,28 @@ A dependency-free progressive web app for Delta 20 wave training: squat, bench p
 
 Four sessions per wave week. Days 1–2 are the heavy days (intensity for squat and deadlift), days 3–4 the volume days. Each day pairs one lower-body and one upper-body lift, one in a volume session and one in an intensity session; squat and deadlift alternate, as do clean & press and bench.
 
-| # | Main lifts | Density (6 min) | Conditioning |
-|---|---|---|---|
-| 1 | Deadlift intensity + bench volume | Pull-ups + hanging knee raises | Zone 2 (fills to ~1 hour) |
-| 2 | Squat intensity + clean & press volume | Split squats + suitcase carries | Zone 2 (fills to ~1 hour; SkiErg intervals in a split week) |
-| 3 | Deadlift volume + bench intensity | Ring rows + curls | Zone 2 (fills to ~1 hour) |
-| 4 | Squat volume + clean & press intensity | Skull crushers + curls | Kettlebell intervals |
+| # | Main lifts | Between volume sets | Density base (resilience) | Density add-on (extra muscle) | Conditioning |
+|---|---|---|---|---|---|
+| 1 | Deadlift intensity + bench volume | Ring rows | Neck bridge progression + band walks | Pull-ups + hanging knee raises | Zone 2 |
+| 2 | Squat intensity + clean & press volume | Band pull-aparts | Split squats + suitcase carries (one bell) | Ring rows + ring fallouts | Zone 2 (SkiErg intervals in a split week) |
+| 3 | Deadlift volume + bench intensity | Turkish get-ups | Crawling + side plank | Band face pulls + band roll-ups | Zone 2 |
+| 4 | Squat volume + clean & press intensity | Pull-ups, 3–5 easy reps | Band Pallof press + band dead bugs | Barbell curls → upright rows → skull crushers (one bar, one weight) | Kettlebell intervals |
 
-**Why this order:** heavy work comes after the longest rest (ideally two rest days before day 1 and one between days 2 and 3); volume at 75% tolerates the fatigue later in the week. Single-leg work and carries follow the short squat-intensity session, usually before a rest day, and the kettlebell intervals end the week, so no density or conditioning work loads the next session's barbell lift. Any order still works: if deadlift or squat intensity comes within two days of lower-body volume or kettlebell intervals, the session shows a short-gap note: do the first 75% set and switch to Reduced if it feels slow.
+**Why this order:** heavy work comes after the longest rest (ideally two rest days before day 1 and one between days 2 and 3); volume at 75% tolerates the fatigue later in the week. Nothing grip-, biceps- or low-back-heavy is added the day before deadlift intensity, leg work sits on day 2 (usually before a rest day), and arms are trained once a week on day 4. Any order still works: if deadlift or squat intensity comes within two days of lower-body volume or kettlebell intervals, the session shows a short-gap note: do the first 75% set and switch to Reduced if it feels slow.
 
-**Between volume sets (part of the Density add-on):** bench, ring rows; clean & press, goblet squats (5, light bell); deadlift, a Turkish get-up (1 per side, light; skip it before the last few sets since bench intensity follows); squat, ring rows.
+**Density** is the pulling between volume sets (balancing the two pressing lifts) plus a 6-minute resilience superset. The **density add-on** is a second 6-minute superset for extra muscle. Each superset alternates its exercises for 6 minutes, 2–3 reps short of failure, and keeps its own baseline: reach 120% of it, then progress (more load, a harder version, or a longer hold). Neck bridges build up over weeks, from hand-resisted holds to bridges with the hands taking most of the weight.
 
 **Warm-up** for each barbell lift: 5 reps at 50%, 3 at 60%, 2 at 70%.
 
 ## The block
 
-4, 8 or 12 weeks, built from 4-week cycles. Weekly volume follows the ratios 15 / 22 / 28 / 35% across each cycle's four weeks:
+4, 8 or 12 weeks, built from 4-week cycles. Weekly volume follows the ratios 15 / 22 / 28 / 35% (rank 1 = lightest). Every length ends on a lighter week, with one 90% test in the last week, and no block rises more than three weeks in a row.
 
-| Cycle | Weeks | Order (1 = lightest) | Multiplier |
-|---|---|---|---|
-| Intro | 1–4 | 1, 2, 3, 4 | ×1.0 |
-| Load | 5–8 | 1, 3, 4, 2 | ×1.2 |
-| Peak | 9–12 | 3, 4, 2, 1 | ×1.44 |
+| Block | Week order (by rank) | Multipliers |
+|---|---|---|
+| 4 weeks | 2, 4, 3, 1 (moderate, heavy, medium, light) | ×1.0 |
+| 8 weeks | Intro 1, 2, 4, 3 · Load 1, 3, 4, 2 | ×1.0, ×1.2 |
+| 12 weeks | Intro 1, 2, 4, 3 · Load 1, 3, 4, 2 · Peak 3, 4, 2, 1 | ×1.0, ×1.2, ×1.44 |
 
 Volume resets at the end of each block.
 
@@ -44,7 +44,7 @@ Between blocks, move the setting one notch: up if lifts got easier or faster and
 ## Within a session
 
 - Barbell sets: 3–6 reps at 75%, 2–3 at 85%. The volume session is about 20% of reps at 85%; the intensity session about 40% at 85/90%, still mostly 75%.
-- 90% work only on intensity days, never above 90%: singles in Intro and Load, doubles in Peak; one in each cycle's rank-3 week, two in its rank-4 week, one in the block's last week. About 4–5% of barbell reps across a block.
+- 90% work only on intensity days, never above 90%: singles in Intro and Load, doubles in Peak; one in each cycle's rank-3 week, two in its rank-4 week, one in the block's last week (any block length). About 4–5% of barbell reps across a block.
 - Every session leads with a 75% set; 90% work comes after at least one 85% set; no two sets in a row use the same load; back-to-back sets at one weight differ by at least 20%.
 - Kettlebell: double 53s (4–8 reps) alternate with single 70 lb sets (2–3 per arm).
 - Rest: volume sets every 3:00 (deadlift), 2:30 (squat), 2:00 (bench), 1:30 (clean & press); intensity sets every 1:30, 2:30 after a 90% set.
@@ -56,7 +56,7 @@ Between blocks, move the setting one notch: up if lifts got easier or faster and
 
 ## Add-ons
 
-The barbell sessions are the base: barbell only, nothing between sets. Density (the 6-minute blocks plus the light work between volume sets: ring rows, get-ups, goblet squats), intervals and Zone 2 are add-ons, each switched on or off in Setup to fit the block's goal (all on by default). A change applies from the next session; the barbell plan doesn't change, and logs and density baselines are kept while an add-on is off. Suggestions: fat loss, Zone 2 only; building muscle, density + Zone 2; peaking strength, Zone 2 only; fitness, intervals + Zone 2. Keeping Zone 2 on is a good long-term minimum. The Today list shows each session's estimated time with the add-ons you have on.
+The barbell sessions are the base: barbell only, nothing between sets. Density (between-set work plus the resilience superset), the density add-on, intervals and Zone 2 are add-ons, each switched on or off in Setup to fit the block's goal (all on by default). A change applies from the next session; the barbell plan doesn't change, and logs and density baselines are kept while an add-on is off. Suggestions: fat loss, density + Zone 2; building muscle, density, add-on + Zone 2; peaking strength, density + Zone 2; fitness, density, intervals + Zone 2. Density and Zone 2 are a good long-term minimum. The Today list shows each session's estimated time with the add-ons you have on.
 
 ## Conditioning
 
@@ -78,7 +78,7 @@ At the end of a block, any 85% or 90% set in the last week at RPE ≤ 8 adds 5 l
 
 **Week advancement:** the wave advances once all four sessions are counted; "Skip to next week" forces it.
 
-**Upgrading:** v3.3 adds the add-on switches (all on, so nothing changes until you switch one off) and sizes Zone 2 to fill about an hour. v3.2 maps the old interval settings notch for notch (64→50, 77→59, 88→74, 112→94) and switches the default snatch pattern to alternating weeks. v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
+**Upgrading:** v3.4 reorders the block weeks (the Intro peaks in week 3; 4-week blocks run 2, 4, 3, 1) and splits density into a resilience superset and an add-on superset (both on); new supersets start new baselines, and the pull-up and split squat pairs keep theirs. v3.3 adds the add-on switches (all on, so nothing changes until you switch one off) and sizes Zone 2 to fill about an hour. v3.2 maps the old interval settings notch for notch (64→50, 77→59, 88→74, 112→94) and switches the default snatch pattern to alternating weeks. v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
 
 ## Deploy
 
