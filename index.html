@@ -100,6 +100,10 @@ tr.cur td{background:var(--sea2)}
 .pt td{padding:5px 4px;white-space:nowrap}.pt u{text-decoration-thickness:2px;text-underline-offset:3px}.t90{color:var(--hot,#d9534f)}.pt tr.cend td{border-bottom:2px solid var(--sea2)}
 .addon{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:12px;margin:12px 0;color:inherit}.addon input{width:24px;height:24px;flex:none;margin:2px 0 0;padding:0}.addon span{display:flex;flex-direction:column;gap:2px}.addon b{font-size:16px;color:var(--ink,inherit)}
 .dg label{display:flex;flex-direction:column;justify-content:space-between}
+#tbar .tnext{white-space:pre-line}#tbar .tsub{font-size:clamp(18px,5.5vw,30px);text-align:center;font-weight:600;opacity:.9;min-height:1.1em}#tbar.mini .tsub{display:none}
+#tbar .tlv{display:inline-block;padding:0 .35em;border-radius:.3em;color:#0b2129}#tbar .t75{background:#8fe3b8}#tbar .t85{background:#ffc857}#tbar .t90{background:#ff7a6b}
+#tbar .tpl{color:#7fd8ec}#tbar .tadd{color:#ffc857;font-weight:700}#tbar .trem{color:#7fd8ec;font-weight:700}#tbar .tsame{opacity:.7}#tbar .tprep{color:#ffc857;font-size:.8em}#tbar .tnl{opacity:.65}#tbar .tnext{opacity:1;color:#c9d9dd}
+#tbar .tfoot{text-align:center;font-size:clamp(17px,5vw,26px);font-weight:600;color:#c3a6ff;min-height:1.2em;margin-top:6px}#tbar .tfl{opacity:.7;font-weight:500}#tbar.mini .tfoot{display:none}
 </style>
 </head>
 <body>
@@ -115,7 +119,7 @@ tr.cur td{background:var(--sea2)}
 <main id="app"></main>
 <div id="tbar" hidden><div class="tw">
   <div class="ttop"><b id="tttl"></b><button class="tmin" id="tmin" aria-label="Shrink timer">Shrink</button></div>
-  <div class="tlb" id="tlab"></div><div class="tt" id="ttime">0:00</div><div class="tnext" id="tnext"></div>
+  <div class="tlb" id="tlab"></div><div class="tsub" id="tsub"></div><div class="tt" id="ttime">0:00</div><div class="tnext" id="tnext"></div><div class="tfoot" id="tfoot"></div>
   <div id="tcnt"></div>
   <div class="tbtns"><button class="btn" id="tpause">Pause</button><button class="btn" id="tstop">Stop</button></div></div></div>
 <div id="toast" role="status"></div>
@@ -306,7 +310,7 @@ function ivWeek(S,rank){const t=Math.round(S*IVR[rank]);if(t<=IV_CAP)return[t];
 if(typeof module!=='undefined')module.exports={weeksFor,ORDERS,IV_STEPS,IV_DEF,ivWeek,IVR,PMODE,condTool,toolCfg,PEAK_STEPS,stepVals,TOP,barbellWeek,topSingles,MOD,HEAVY,condPlan,INT,WEEKS,CYC,PEAK_RANGE,HSHARE,RAMP,repsToPct,pctToReps,setRange,seqTable,heavyWork,blockPlan,tierRx,plan3,LOAD_STEPS,LOAD_DEF,SHARE3,tops3,arrange3};
 
 /* ---------- app ---------- */
-const VERSION='3.4.0',KEY='tide.v2',OLDKEY='tide.v1';
+const VERSION='3.5.0',KEY='tide.v2',OLDKEY='tide.v1';
 const BUMP={bench:5,squat:10,deadlift:10};
 const LIFT={squat:'Squat',bench:'Bench press',deadlift:'Deadlift',kb:'Kettlebell clean & press'};
 /* v3: every day pairs one lower-body and one upper-body lift: a volume session for one and an intensity session for the other */
@@ -318,16 +322,16 @@ const LIFT={squat:'Squat',bench:'Bench press',deadlift:'Deadlift',kb:'Kettlebell
    ex: [name, unit, default per round]. Placement keeps grip, biceps and low-back work away from the day before deadlift intensity,
    leg work on day 2 (usually before a rest day), and arms once a week on day 4. Keys stay with their exercise groups so baselines carry over. */
 const S={
-  A:{vol:'bench',int:'deadlift',cond:'z2',pair:'Ring rows between bench sets',
+  A:{vol:'bench',int:'deadlift',cond:'z2',fill:'Ring rows',pair:'Ring rows between bench sets',
     dens:{key:'N1',ex:[['Neck bridge holds','holds',4],['Band walks','trips',2]],note:'Neck: build up over weeks. Start with hand-resisted holds in four directions (10 s each = 1 hold), then front and back bridges with your hands taking most of the weight on a mat, and only later less hand support. Stop for tingling, pain down an arm or a headache. Band walks: band around the ankles, 10 steps sideways each way = 1 trip, alternating with monster walks.'},
     dx:{key:'A',ex:[['Pull-ups','reps',5],['Hanging knee raises','reps',8]]}},
-  B:{vol:'kb',int:'squat',cond:'z2',pair:'Band pull-aparts between clean &amp; press sets',
+  B:{vol:'kb',int:'squat',cond:'z2',fill:'Band pull-aparts',pair:'Band pull-aparts between clean &amp; press sets',
     dens:{key:'C',ex:[['Split squats','reps',6],['Suitcase carries','trips',2]],note:'Rear-foot-elevated split squats, 5–8 per leg, holding the carry bell (goblet or suitcase), alternating with suitcase carries with the same bell, 20 m each side = 1 trip. Keep the split squats short of failure. Log split squat reps (both legs).'},
     dx:{key:'X2',ex:[['Ring rows','reps',8],['Ring fallouts','reps',6]],note:'Ring rows, then ring fallouts (kneeling to start): arms long, lean out until your trunk is about to sag, pull back. 2–3 reps short of failure.'}},
-  C:{vol:'deadlift',int:'bench',cond:'z2',pair:'Turkish get-up, 1 per side, with a bell you could do 5 with, between deadlift sets; skip it before the last few sets, since bench intensity follows',
+  C:{vol:'deadlift',int:'bench',cond:'z2',fill:'Turkish get-up, 1 per side',fillSkip:2,pair:'Turkish get-up, 1 per side, with a bell you could do 5 with, between deadlift sets; skip it before the last few sets, since bench intensity follows',
     dens:{key:'N3',ex:[['Crawling','trips',2],['Side plank holds','holds',2]],note:'Crawl forward and back on hands and toes, knees just off the floor, 10 m = 1 trip (vary: backwards, sideways, leopard). Side plank 20 s per side = 1 hold.'},
     dx:{key:'X3',ex:[['Band face pulls','reps',12],['Band roll-ups','reps',6]],note:'Band face pulls to eye level, elbows high. Band roll-ups: lying on your back holding a band anchored behind you, roll up slowly against it, one vertebra at a time, and back down.'}},
-  D:{vol:'squat',int:'kb',cond:'iv',pair:'Pull-ups, 3–5 easy reps, between squat sets (in a compressed week, band pull-aparts instead)',
+  D:{vol:'squat',int:'kb',cond:'iv',fill:'Pull-ups, 3–5 easy reps',pair:'Pull-ups, 3–5 easy reps, between squat sets (in a compressed week, band pull-aparts instead)',
     dens:{key:'N4',ex:[['Band Pallof press','reps',10],['Band dead bugs','reps',8]],note:'Pallof press: band anchored to the side at chest height, press out and hold 2 s, both sides. Dead bugs: arms pulling a band overhead, alternate legs slowly, low back flat.'},
     dx:{key:'X4',ex:[['Curls','reps',6],['Upright rows','reps',6],['Skull crushers','reps',6]],note:'One straight bar, one weight: pick it for curls. Curls with a grip slightly wider than your shoulders; upright rows with a grip at shoulder width or wider, elbows no higher than your shoulders; skull crushers lowered to the crown of your head. If an elbow complains, swap skull crushers for band push-downs.'}}
 };
@@ -345,7 +349,7 @@ const mmss=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
 const pct=x=>Math.round(x*200)/2+'%';
 const $=id=>document.getElementById(id);
 
-const DEF=()=>({settings:{e1rm:{squat:390,bench:250,deadlift:395},vl:15,bar:45,blockLen:12,load:360,iv:50,add:{dens:true,densx:true,iv:true,z2:true},pw:{every:30,kb:'alt',ski:{r:5},swing:{r:10,uni:false,bell:''},snatch:{r:5,bell:''}},
+const DEF=()=>({settings:{e1rm:{squat:390,bench:250,deadlift:395},vl:15,bar:45,blockLen:12,load:360,iv:50,prep:10,add:{dens:true,densx:true,iv:true,z2:true},pw:{every:30,kb:'alt',ski:{r:5},swing:{r:10,uni:false,bell:''},snatch:{r:5,bell:''}},
   kb:{modLabel:'2 × 53 lb',modLoad:53,modMax:12,heavyLabel:'70 lb',heavyLoad:70,heavyMax:5}},
   rev:15,wave:{block:1,week:1},logs:[],vbase:{},dens:{},flags:{bump:{},kb:false},body:[],draft:{}});
 let st;
@@ -428,6 +432,9 @@ function warmups(lift){if(lift==='kb')return[];const e=st.settings.e1rm[lift];re
 function plates(load){const bar=st.settings.bar;let per=(load-bar)/2;if(per<=0)return'bar only';const out=[];
   for(const p of[45,35,25,10,5,2.5]){while(per>=p-1e-9){out.push(p);per-=p}}return out.join(' · ')+' / side'}
 const setsTxt=a=>a.join(', ');
+/* plates line for the timer, plus what changes from the set before (per side) */
+const plateLine=load=>typeof load==='number'?`Plates: ${plates(load)}`:'';
+function plateChange(a,b){if(typeof a!=='number'||typeof b!=='number'||a===b)return typeof b==='number'&&a===b?'same plates':'';const d=(b-a)/2;return`${d>0?'+':'−'}${Math.abs(d)} lb/side`}
 
 /* ---------- timer ---------- */
 let T=null,tick=null,ac=null,wl=null;
@@ -437,14 +444,22 @@ const PH={
   emom:c=>c.sets.map((p,i)=>({s:c.every||30,label:`Set ${i+1} of ${c.sets.length}: ${p} ${PMODE[c.mode].unit}${c.uni?(i%2?' right':' left'):''}`})),
   count:(min,l)=>[{s:Math.round(min*60),label:l}]
 };
-function startTimer(title,phases,cnt){stopTimer(true);T={title,phases,i:0,end:Date.now()+phases[0].s*1000,paused:null,last:null,cnt:cnt||null};beep(1046,.3);$('tbar').classList.remove('mini');$('tmin').textContent='Shrink';drawCnt();
+function startTimer(title,phases,cnt){stopTimer(true);
+  /* prep: a short get-in-position countdown before the first set (Setup > Timer prep; 0 = off) */
+  const prep=st.settings.prep??10;if(prep>0)phases=[{s:prep,label:'Get in position',sub:phases[0].sub||'',prep:true,first:phases[0].label},...phases];
+  T={title,phases,i:0,end:Date.now()+phases[0].s*1000,paused:null,last:null,cnt:cnt||null};beep(1046,.3);$('tbar').classList.remove('mini');$('tmin').textContent='Shrink';drawCnt();
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{})}catch(e){}
   $('tbar').hidden=false;$('tpause').textContent='Pause';tick=setInterval(step,200);step()}
 function step(){if(!T||T.paused!=null)return;let rem=Math.ceil((T.end-Date.now())/1000);
   if(rem<=0){T.i++;if(T.i>=T.phases.length){beep(660,.7);$('tlab').textContent='Done';$('ttime').textContent='0:00';clearInterval(tick);tick=null;setTimeout(()=>{if(T&&T.i>=T.phases.length)stopTimer()},4000);return}
     T.end+=T.phases[T.i].s*1000;rem=Math.ceil((T.end-Date.now())/1000);beep(T.phases[T.i].rest?523:1046,.3)}
   else if(rem<=3&&rem!==T.last)beep(740,.08);
-  T.last=rem;$('tttl').textContent=T.title;$('tlab').textContent=T.phases[T.i].label;$('ttime').textContent=mmss(Math.max(rem,0));const nx=T.phases[T.i+1];$('tnext').textContent=nx?`Next: ${nx.label}`:''}
+  T.last=rem;const ph=T.phases[T.i],nx=T.phases[T.i+1],ref=ph.prep?T.phases[T.i+1]:ph;$('tttl').textContent=T.title;
+  /* colour by load: 75% / doubles green, 85% / heavy amber, 90% red; plates cyan; plate changes amber (add) or cyan (take off) */
+  $('tlab').innerHTML=(ph.prep?'<span class="tprep">Get in position</span><br>':'')+lvHtml(ref);$('tsub').innerHTML=ref&&ref.sub?`<span class="tpl">${esc(ref.sub)}</span>`:'';$('ttime').textContent=mmss(Math.max(rem,0));
+  $('tfoot').innerHTML=ph.prep?'':fillHtml(ph);$('tnext').innerHTML=nx&&!ph.prep?`<span class="tnl">Next</span> ${lvHtml(nx)}${nx.sub?`<br><span class="tpl">${esc(nx.sub.replace('Plates: ',''))}</span>${nx.chg?` <span class="${nx.chg[0]==='+'?'tadd':nx.chg[0]==='−'?'trem':'tsame'}">${esc(nx.chg)}</span>`:''}`:''}`:''}
+const fillHtml=p=>p&&p.fill?`<span class="tfl">Between sets</span> ${esc(p.fill)}`:'';
+const lvHtml=p=>{if(!p)return'';const m=String(p.label).match(/^([^·]+)·(.*)$/),c=p.lv===90?'t90':p.lv===85?'t85':p.lv===75?'t75':'';const nb=s=>esc(s).replace(/ (lb|of|@)/g,'\u00a0$1').replace(/(@) /g,'$1\u00a0');return m&&c?`<span class="tlv ${c}">${esc(m[1].trim())}</span> ${nb(m[2].trim())}`:esc(p.label)}
 function stopTimer(){if(T&&T.cnt)T.cnt.done&&T.cnt.done(T.cnt);clearInterval(tick);tick=null;T=null;$('tbar').hidden=true;$('tcnt').innerHTML='';try{wl&&wl.release()}catch(e){}wl=null}
 $('tpause').onclick=()=>{if(!T)return;if(T.paused==null){T.paused=T.end-Date.now();$('tpause').textContent='Resume'}else{T.end=Date.now()+T.paused;T.paused=null;$('tpause').textContent='Pause';step()}};
 $('tstop').onclick=()=>stopTimer();
@@ -630,7 +645,7 @@ function vSetup(){const se=st.settings,tm=l=>Math.round(se.e1rm[l]),k=se.kb;
     <p class="mut" style="margin:8px 0 0">Each week gets 35/28/22/15% of this, most in the lightest lifting week. Sessions are 8–20 sets (4–10 min at 30 s; longer if you set 45 or 60 s); a bigger week splits: kettlebell on day 4, SkiErg on day 2 (the smaller session). 50: one interval day every week (3:1). 59: one week with a second day. 74: two weeks. 94: three weeks. Other days are Zone 2, 20 minutes.</p></div>`})()}
   <div class="card"><h3>Kettlebells</h3><div class="g2"><label>Main bells<input id="kbml" value="${esc(k.modLabel)}"></label><label>Max reps with them<input inputmode="numeric" id="kbmm" value="${k.modMax}"></label>
   <label>Heavy bell<input id="kbhl" value="${esc(k.heavyLabel)}"></label><label>Max reps per arm<input inputmode="numeric" id="kbhm" value="${k.heavyMax}"></label></div></div>
-  <div class="card"><h3>Velocity stop and bar</h3><div class="g2"><label>Velocity stop %<input inputmode="decimal" id="vl" value="${se.vl}"></label><label>Bar weight lb<input inputmode="decimal" id="barw" value="${se.bar}"></label></div></div>
+  <div class="card"><h3>Velocity stop, bar and timer</h3><div class="g2"><label>Velocity stop %<input inputmode="decimal" id="vl" value="${se.vl}"></label><label>Bar weight lb<input inputmode="decimal" id="barw" value="${se.bar}"></label><label>Timer prep<select id="prep">${[0,5,10,15,20].map(s2=>`<option value="${s2}" ${(se.prep??10)===s2?'selected':''}>${s2?s2+' s':'Off'}</option>`).join('')}</select></label></div><p class="mut" style="margin:8px 0 0">Timer prep is a countdown after you press Start, to get in position before the first set.</p></div>
   <div class="card"><h3>Position</h3><div class="g2"><label>Block<input inputmode="numeric" id="blk" value="${st.wave.block}"></label><label>Week<select id="wsel">${Array.from({length:se.blockLen},(_,i)=>`<option ${st.wave.week===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div></div>
   <div class="card"><h3>Backup</h3><p class="mut">Copy your data to keep it safe, or paste a backup to restore it.</p><textarea id="bk"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn sm" id="exp">Copy backup</button><button class="btn alt sm" id="imp">Restore pasted backup</button><button class="btn alt sm" id="reset">Reset everything</button></div></div>
@@ -653,7 +668,7 @@ $('app').addEventListener('click',e=>{
   if(t.id==='saveS'){saveSession();return}
   if(t.dataset.timer){const o=presc(view.sess,view.tier),s=o.s,x=t.dataset.timer;
     if(x==='sets'){const p=o.parts[+t.dataset.part],its=o.items.slice(p.start,p.start+p.n),ev=p.role==='vol'?EVERY[p.lift]:INT_EVERY,kb=p.lift==='kb';
-      startTimer(`${SHORT[p.lift].replace('&amp;','&')} ${p.role==='vol'?'volume':'intensity'}`,its.map((q,i)=>({s:q.l===90?TOP_REST:ev,label:`${q.l===90?'90%':kb?(q.l===85?'Heavy':'Doubles'):q.l+'%'} · set ${i+1} of ${its.length}: ${q.r}${kb&&q.l!==75?'/arm':''} @ ${kb?q.load:q.load+' lb'}`})))}
+      startTimer(`${SHORT[p.lift].replace('&amp;','&')} ${p.role==='vol'?'volume':'intensity'}`,its.map((q,i)=>({s:q.l===90?TOP_REST:ev,lv:q.l,label:`${q.l===90?'90%':kb?(q.l===85?'Heavy':'Doubles'):q.l+'%'} · set ${i+1} of ${its.length}: ${q.r}${kb&&q.l!==75?'/arm':''} @ ${kb?q.load:q.load+' lb'}`,sub:kb?'':plateLine(q.load),chg:kb||!i?'':plateChange(its[i-1].load,q.load),fill:p.role==='vol'&&addOn().dens&&i<its.length-1-(s.fillSkip||0)?s.fill:''})))}
     if(x==='dens'){const bi=+t.dataset.di,b=o.dens[bi],key='dens'+b.key,sv=(st.cnt||{})[key]||b.ex.map(e=>e[2]);
       startTimer(`Density ${b.lab.toLowerCase()}`,PH.count(b.min,b.ex.map(e=>e[0]).join(' + ')),{key,rounds:0,items:b.ex.map((e,xi)=>({name:e[0],r:sv[xi]??e[2],unit:e[1]==='reps'?undefined:e[1]})),
         sync:c=>{if(c.rounds)b.ex.forEach((_,xi)=>setField('dens'+bi+'_'+xi,c.tot[xi]))}})}
@@ -683,6 +698,7 @@ $('app').addEventListener('change',e=>{const t=e.target,se=st.settings,n=+t.valu
   else if(t.id==='kbhm'){if(n>=2&&n<=15)se.kb.heavyMax=Math.round(n)}
   else if(t.id==='vl'){if(n>0&&n<50)se.vl=n}
   else if(t.id==='barw'){if(n>0)se.bar=n}
+  else if(t.id==='prep'){se.prep=n}
   else if(t.id==='blk'){const v=parseInt(t.value);if(v>0)st.wave.block=v}
   else if(t.id==='wsel')st.wave.week=n;
   else return;
