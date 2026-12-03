@@ -8,14 +8,14 @@ Four sessions per wave week. Days 1–2 are the heavy days (intensity for squat 
 
 | # | Main lifts | Density (6 min) | Conditioning |
 |---|---|---|---|
-| 1 | Deadlift intensity + bench volume | Pull-ups + hanging knee raises | Zone 2, 20 min |
-| 2 | Squat intensity + clean & press volume | Split squats + suitcase carries | Zone 2, 20 min (SkiErg intervals in a split week) |
-| 3 | Deadlift volume + bench intensity | Ring rows + curls | Zone 2, 20 min |
+| 1 | Deadlift intensity + bench volume | Pull-ups + hanging knee raises | Zone 2 (fills to ~1 hour) |
+| 2 | Squat intensity + clean & press volume | Split squats + suitcase carries | Zone 2 (fills to ~1 hour; SkiErg intervals in a split week) |
+| 3 | Deadlift volume + bench intensity | Ring rows + curls | Zone 2 (fills to ~1 hour) |
 | 4 | Squat volume + clean & press intensity | Skull crushers + curls | Kettlebell intervals |
 
 **Why this order:** heavy work comes after the longest rest (ideally two rest days before day 1 and one between days 2 and 3); volume at 75% tolerates the fatigue later in the week. Single-leg work and carries follow the short squat-intensity session, usually before a rest day, and the kettlebell intervals end the week, so no density or conditioning work loads the next session's barbell lift. Any order still works: if deadlift or squat intensity comes within two days of lower-body volume or kettlebell intervals, the session shows a short-gap note: do the first 75% set and switch to Reduced if it feels slow.
 
-**Between volume sets:** bench, ring rows; clean & press, goblet squats (5, light bell); deadlift, a Turkish get-up (1 per side, light; skip it before the last few sets since bench intensity follows); squat, ring rows.
+**Between volume sets (part of the Density add-on):** bench, ring rows; clean & press, goblet squats (5, light bell); deadlift, a Turkish get-up (1 per side, light; skip it before the last few sets since bench intensity follows); squat, ring rows.
 
 **Warm-up** for each barbell lift: 5 reps at 50%, 3 at 60%, 2 at 70%.
 
@@ -54,6 +54,10 @@ Between blocks, move the setting one notch: up if lifts got easier or faster and
 
 **Readiness tiers:** Full; Reduced (one fewer volume set, no 90% work, 4-min density, 15 min Zone 2 instead of intervals); Minimum (volume lift only: one 75% and one heavy set). All count toward the wave.
 
+## Add-ons
+
+The barbell sessions are the base: barbell only, nothing between sets. Density (the 6-minute blocks plus the light work between volume sets: ring rows, get-ups, goblet squats), intervals and Zone 2 are add-ons, each switched on or off in Setup to fit the block's goal (all on by default). A change applies from the next session; the barbell plan doesn't change, and logs and density baselines are kept while an add-on is off. Suggestions: fat loss, Zone 2 only; building muscle, density + Zone 2; peaking strength, Zone 2 only; fitness, intervals + Zone 2. Keeping Zone 2 on is a good long-term minimum. The Today list shows each session's estimated time with the add-ons you have on.
+
 ## Conditioning
 
 - Intervals: 10 swings (or 5 snatches per side) per set, one set every 30 s (45 or 60 s optional) at a talk-test pace. Swings and snatches alternate weekly by default, so snatches come in smaller, more frequent doses (or swings only, snatches only, or snatches only in each cycle's lightest lifting week).
@@ -66,7 +70,7 @@ Between blocks, move the setting one notch: up if lifts got easier or faster and
 | 74 | 2 | 6 : 10 |
 | 94 | 3 | 7 : 9 |
 
-- Every other day is Zone 2: 20 minutes minimum, SkiErg, ruck or brisk walk.
+- Every other day is Zone 2 (SkiErg, ruck or brisk walk), sized to bring the session to about an hour: 60 minutes minus the estimated barbell and density time, 20 minutes minimum, in 5-minute steps. Lighter lifting weeks get more Zone 2, heavier weeks less.
 
 ## Progression
 
@@ -74,7 +78,7 @@ At the end of a block, any 85% or 90% set in the last week at RPE ≤ 8 adds 5 l
 
 **Week advancement:** the wave advances once all four sessions are counted; "Skip to next week" forces it.
 
-**Upgrading:** v3.2 maps the old interval settings notch for notch (64→50, 77→59, 88→74, 112→94) and switches the default snatch pattern to alternating weeks. v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
+**Upgrading:** v3.3 adds the add-on switches (all on, so nothing changes until you switch one off) and sizes Zone 2 to fill about an hour. v3.2 maps the old interval settings notch for notch (64→50, 77→59, 88→74, 112→94) and switches the default snatch pattern to alternating weeks. v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
 
 ## Deploy
 

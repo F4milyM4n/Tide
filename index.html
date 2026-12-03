@@ -98,6 +98,7 @@ tr.cur td{background:var(--sea2)}
 .sl.live .slf{background:var(--sea)}.sl.live .slk{background:var(--sea);border-color:var(--sea);transform:scale(1.25)}.sl:focus-visible .slk{outline:2px solid var(--sea);outline-offset:2px}
 .sll{display:flex;justify-content:space-between;color:var(--mut)}.sl.live .slhint{color:var(--sea)}
 .pt td{padding:5px 4px;white-space:nowrap}.pt u{text-decoration-thickness:2px;text-underline-offset:3px}.t90{color:var(--hot,#d9534f)}.pt tr.cend td{border-bottom:2px solid var(--sea2)}
+.addon{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:12px;margin:12px 0;color:inherit}.addon input{width:24px;height:24px;flex:none;margin:2px 0 0;padding:0}.addon span{display:flex;flex-direction:column;gap:2px}.addon b{font-size:16px;color:var(--ink,inherit)}
 </style>
 </head>
 <body>
@@ -296,7 +297,7 @@ function ivWeek(S,rank){const t=Math.round(S*IVR[rank]);if(t<=IV_CAP)return[t];
 if(typeof module!=='undefined')module.exports={IV_STEPS,IV_DEF,ivWeek,IVR,PMODE,condTool,toolCfg,PEAK_STEPS,stepVals,TOP,barbellWeek,topSingles,MOD,HEAVY,condPlan,INT,WEEKS,CYC,PEAK_RANGE,HSHARE,RAMP,repsToPct,pctToReps,setRange,seqTable,heavyWork,blockPlan,tierRx,plan3,LOAD_STEPS,LOAD_DEF,SHARE3,tops3,arrange3};
 
 /* ---------- app ---------- */
-const VERSION='3.2.0',KEY='tide.v2',OLDKEY='tide.v1';
+const VERSION='3.3.0',KEY='tide.v2',OLDKEY='tide.v1';
 const BUMP={bench:5,squat:10,deadlift:10};
 const LIFT={squat:'Squat',bench:'Bench press',deadlift:'Deadlift',kb:'Kettlebell clean & press'};
 /* v3: every day pairs one lower-body and one upper-body lift: a volume session for one and an intensity session for the other */
@@ -324,12 +325,12 @@ const mmss=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
 const pct=x=>Math.round(x*200)/2+'%';
 const $=id=>document.getElementById(id);
 
-const DEF=()=>({settings:{e1rm:{squat:390,bench:250,deadlift:395},vl:15,bar:45,blockLen:12,load:360,iv:50,pw:{every:30,kb:'alt',ski:{r:5},swing:{r:10,uni:false,bell:''},snatch:{r:5,bell:''}},
+const DEF=()=>({settings:{e1rm:{squat:390,bench:250,deadlift:395},vl:15,bar:45,blockLen:12,load:360,iv:50,add:{dens:true,iv:true,z2:true},pw:{every:30,kb:'alt',ski:{r:5},swing:{r:10,uni:false,bell:''},snatch:{r:5,bell:''}},
   kb:{modLabel:'2 × 53 lb',modLoad:53,modMax:12,heavyLabel:'70 lb',heavyLoad:70,heavyMax:5}},
-  rev:13,wave:{block:1,week:1},logs:[],vbase:{},dens:{},flags:{bump:{},kb:false},body:[],draft:{}});
+  rev:14,wave:{block:1,week:1},logs:[],vbase:{},dens:{},flags:{bump:{},kb:false},body:[],draft:{}});
 let st;
 function load(){let d=DEF();try{const raw=localStorage.getItem(KEY);
-  if(raw){const p=JSON.parse(raw);d={...d,...p,settings:{...d.settings,...p.settings,kb:{...d.settings.kb,...(p.settings&&p.settings.kb||{})}},flags:{...d.flags,...p.flags}};
+  if(raw){const p=JSON.parse(raw);d={...d,...p,settings:{...d.settings,...p.settings,add:{...d.settings.add,...(p.settings&&p.settings.add||{})},kb:{...d.settings.kb,...(p.settings&&p.settings.kb||{})}},flags:{...d.flags,...p.flags}};
     /* earlier builds defaulted to a 10% velocity stop; move it to 15% */
     if(!p.rev&&d.settings.vl===10)d.settings.vl=15;
     /* rev 3 rescaled volume (75/85 base, lighter final cycle): the old 1.7 default becomes 1.4 */
@@ -387,13 +388,22 @@ function presc(k,tier){const s=S[k],W=curWeek(),Wp=plan()[st.wave.week-1],o={k,s
   const lower=l=>l==='squat'||l==='deadlift',roles=tier==='minimum'?['vol']:lower(s.int)?['int','vol']:['vol','int'];
   for(const role of roles){const lift=s[role],x=Wp.lifts[lift],seq=partSeq(lift,role,tier,role==='vol'?x.vol:x.int),p={lift,role,start:o.items.length,n:seq.length,reps:seq.reduce((t,y)=>t+y.r,0)};
     seq.forEach(y=>o.items.push({lift,role,l:y.l,r:y.r,load:loadOf(lift,y.l),part:o.parts.length}));o.parts.push(p)}
-  o.dens=tier!=='minimum'?{...s.dens,min:tier==='full'?6:4}:null;
-  o.cond=tier==='minimum'?null:(()=>{const se=st.settings,wn=st.wave.week;
+  /* add-ons: density, intervals and Zone 2 can each be switched off; the barbell base never changes with them */
+  const ad=addOn();
+  o.dens=tier!=='minimum'&&ad.dens?{...s.dens,min:tier==='full'?6:4}:null;
+  o.cond=tier==='minimum'?null:(()=>{const se=st.settings,wn=st.wave.week,z2=ad.z2?{type:'z2',min:tier==='reduced'?15:z2Fill(o)}:null;
     const wk=ivWeek(se.iv||IV_DEF,W.rank),slot=k==='D'?0:k==='B'?1:-1;
-    if(slot<0||slot>=wk.length||tier==='reduced')return{type:'z2',min:tier==='reduced'?15:20};
+    if(!ad.iv||slot<0||slot>=wk.length||tier==='reduced')return z2;
     const mode=slot===0?condTool(se,'B',wn):'ski',t=toolCfg(se,mode),ns=wk[slot];
     return{type:'pulls',mode,n:ns*t.r,sets:Array(ns).fill(t.r),uni:t.uni,bell:t.bell,every:(se.pw&&se.pw.every)||30,check:wn===se.blockLen&&slot===0?Math.min(INT.check,ns):0}})();
   return o}
+/* Zone 2 fills the session to about an hour: 60 min minus the estimated barbell and density time, 20 min minimum, in 5-min steps.
+   Light lifting weeks get more Zone 2, heavy weeks less, so the session total stays level. */
+const SESS_MIN=60,Z2_MIN=20,z2Fill=o=>Math.max(Z2_MIN,Math.floor((SESS_MIN-estMin({...o,cond:null}))/5)*5);
+const addOn=()=>({dens:true,iv:true,z2:true,...(st.settings.add||{})});
+/* rough session time: warm-ups, one set per interval, density, conditioning */
+function estMin(o){let s=0;for(const p of o.parts){s+=p.lift==='kb'?120:240;const its=o.items.slice(p.start,p.start+p.n),ev=p.role==='vol'?EVERY[p.lift]:INT_EVERY;its.forEach((q,j)=>{if(j<its.length-1)s+=q.l===90?TOP_REST:ev});s+=60}
+  if(o.dens)s+=o.dens.min*60+60;if(o.cond)s+=o.cond.type==='z2'?o.cond.min*60:o.cond.sets.length*o.cond.every+60;return Math.round(s/60)}
 function warmups(lift){if(lift==='kb')return[];const e=st.settings.e1rm[lift];return[[.5,5],[.6,3],[.7,2]].map(([p,r])=>({w:r5(e*p),r}))}
 function plates(load){const bar=st.settings.bar;let per=(load-bar)/2;if(per<=0)return'bar only';const out=[];
   for(const p of[45,35,25,10,5,2.5]){while(per>=p-1e-9){out.push(p);per-=p}}return out.join(' · ')+' / side'}
@@ -446,7 +456,7 @@ function tideStrip(){const L=st.settings.blockLen,ws=WEEKS.slice(0,L);
   return`<div class="wave" style="grid-template-columns:repeat(${L},minmax(0,1fr))" role="img" aria-label="Volume of each week in the block; this week is highlighted">${bars}</div>
   <div class="wlab" style="grid-template-columns:repeat(${L/4},minmax(0,1fr))">${labs}</div>`}
 
-function sessLine(k){const o=presc(k,'full');return o.parts.map(p=>`${SHORT[p.lift]} ${p.role==='vol'?'volume':'intensity'} ${p.reps}`).join(' · ')}
+function sessLine(k){const o=presc(k,'full'),c=o.cond;return o.parts.map(p=>`${SHORT[p.lift]} ${p.role==='vol'?'volume':'intensity'} ${p.reps}`).join(' · ')+(o.dens?' · density':'')+(c?c.type==='z2'?' · Zone 2':c.mode==='ski'?' · SkiErg':' · intervals':'')+` · ~${estMin(o)} min`}
 /* next session: first not done this week */
 function nextUp(){const dk=doneKeys();return ORDER.find(k=>!dk.includes(k))||null}
 function vToday(){const nx=nextUp(),dk=doneKeys(),W=curWeek(),tp=tops3(W,st.wave.week===12&&st.settings.blockLen===12);
@@ -480,7 +490,7 @@ function vSession(k){
     const rule=STOP[p.lift]==='vbt'?`Stop the 75% sets after any whose fastest rep is more than ${st.settings.vl}% slower than this lift's first 75% set; stop the heavy sets after any above RPE 8.`:'Stop this lift after any set above RPE 8.';
     h+=`<div class="card"><h3>${pi+1} · ${SHORT[p.lift]} · ${lab} <span class="mut">${p.reps} reps</span></h3>
     ${wu?`<p class="mut" style="margin-bottom:0">Warm-up</p><div class="warm">${wu}</div>`:kb?`<p class="mut">Warm-up: a few easy cleans and presses with lighter bells.</p>`:''}
-    <p class="mut">${kb?`${esc(st.settings.kb.modLabel)} doubles alternate with ${esc(st.settings.kb.heavyLabel)} sets (each arm), one set every ${mmss(every)}.`:`One set every ${mmss(every)}${p.role==='int'?`, ${mmss(TOP_REST)} after a 90% set`:''}; loads alternate set to set.${kb?'':' Plates for 75%: '+plates(loadOf(p.lift,75))+'.'}`} ${p.role==='vol'?esc(s.pair)+'. ':''}${rule}</p>
+    <p class="mut">${kb?`${esc(st.settings.kb.modLabel)} doubles alternate with ${esc(st.settings.kb.heavyLabel)} sets (each arm), one set every ${mmss(every)}.`:`One set every ${mmss(every)}${p.role==='int'?`, ${mmss(TOP_REST)} after a 90% set`:''}; loads alternate set to set.${kb?'':' Plates for 75%: '+plates(loadOf(p.lift,75))+'.'}`} ${p.role==='vol'&&addOn().dens?esc(s.pair)+'. ':''}${rule}</p>
     <div class="row" style="margin-bottom:8px"><button class="btn sm" data-timer="sets" data-part="${pi}">Start set timer</button></div>
     ${rows}<div id="setMsg${pi}"></div></div>`});
   if(o.dens){const ds=st.dens[o.dens.key]||{},tgt=ds.base?Math.ceil(ds.base*1.2):null;
@@ -527,19 +537,24 @@ function saveSession(){
   save();view.sess=null;view.tab='today';toast(counted?'Saved. Counts toward this week.':'Saved, but not counted toward the wave.');render()}
 
 const seqTxt=(lift,seq)=>seq.map(x=>x.l===90?`<b class="t90">${x.r}</b>`:x.l===85?`<u>${x.r}</u>`:x.r).join(' ');
-function vPlan(){const se=st.settings,P=plan(),L=se.blockLen;
+function condTxt(k){const ad=addOn(),z=ad.z2?'Zone 2 to fill about an hour (20 min minimum)':'';
+  if(k==='D')return ad.iv?' → kettlebell intervals':z?' → '+z:'';
+  if(k==='B'){const t=ad.iv?(z?z+' (SkiErg intervals in a split week)':'SkiErg intervals in a split week'):z;return t?' → '+t:''}
+  return z?' → '+z:''}
+function vPlan(){const se=st.settings,P=plan(),L=se.blockLen,ad=addOn();
   const tbl=id=>{const kb=id==='kb';const rows=P.map(W=>{const x=W.lifts[id],sum=s=>s.reduce((t,y)=>t+y.r,0);
       return`<tr class="${W.w===st.wave.week?'cur':''}${W.pos===4&&W.w<L?' cend':''}"><td>${W.w}</td><td style="text-align:left">${seqTxt(id,x.vol)} <span class="mut">= ${sum(x.vol)}</span></td><td style="text-align:left">${seqTxt(id,x.int)} <span class="mut">= ${sum(x.int)}</span></td></tr>`}).join('');
     return`<div class="card"><div class="row sp"><h3>${LIFT[id]}</h3><span class="mut">${kb?`${esc(se.kb.modLabel)} · heavy ${esc(se.kb.heavyLabel)}`:`Max ${Math.round(se.e1rm[id])} · 75% ${loadOf(id,75)} · 85% ${loadOf(id,85)} · 90% ${loadOf(id,90)}`}</span></div>
     <div class="scroll"><table class="pt"><tr><th>Wk</th><th style="text-align:left">Volume day</th><th style="text-align:left">Intensity day</th></tr>${rows}</table></div>
     <p class="mut" style="margin:8px 0 0">Reps per set, in order: plain ${kb?'double-bell sets':'75%'}, underlined ${kb?'heavy-bell sets (each arm)':'85%'}${kb?'':', red 90%'}; after = is the session total. Weeks 1–4 Intro, 5–8 Load, 9–12 Peak.</p></div>`};
   const iv=P.map(W=>{const t=condTool(se,'B',W.w),wk=ivWeek(se.iv||IV_DEF,W.rank);return`<tr class="${W.w===st.wave.week?'cur':''}"><td>${W.w}</td><td>${W.cycle}</td><td>${wk.map((n,i)=>`${n} ${i?'SkiErg':t==='snatch'?'snatch':'swing'}`).join(' + ')}</td><td>${wk.map(n=>mmss(n*((se.pw&&se.pw.every)||30))).join(' + ')}</td></tr>`}).join('');
-  const days=ORDER.map((k,i)=>`<tr><td>${i+1}</td><td style="text-align:left;white-space:normal">${isLower(S[k].int)?`${SHORT[S[k].int]} intensity + ${SHORT[S[k].vol]} volume`:`${SHORT[S[k].vol]} volume + ${SHORT[S[k].int]} intensity`} → ${S[k].dens.a} + ${S[k].dens.b} (6 min) → ${k==='D'?'kettlebell intervals':k==='B'?'Zone 2, 20 min (SkiErg intervals in a split week)':'Zone 2, 20 min'}</td></tr>`).join('');
+  const days=ORDER.map((k,i)=>`<tr><td>${i+1}</td><td style="text-align:left;white-space:normal">${isLower(S[k].int)?`${SHORT[S[k].int]} intensity + ${SHORT[S[k].vol]} volume`:`${SHORT[S[k].vol]} volume + ${SHORT[S[k].int]} intensity`} ${ad.dens?` → ${S[k].dens.a} + ${S[k].dens.b} (6 min)`:''}${condTxt(k)}</td></tr>`).join('');
   return`<h2>The plan</h2><p class="mut">A ${L}-week block of 4-week cycles: Intro (lightest to heaviest week), Load (+20%), Peak (+44%, ending light). Every lift is trained twice a week: a volume session (mostly 75%) and an intensity session (more 85%, plus the 90% work).</p>
   <div class="card"><h3>Week: four sessions, any days</h3><table>${days}</table>
   <p class="mut" style="margin:8px 0 0">Volume is set by one number: ${se.load} main-lift working reps (75%+) per Intro month. Lower body splits squat 55% / deadlift 45%; pressing splits clean &amp; press 55% / bench 45%. Each lift's week is 56% volume session, 44% intensity session. Weekly totals change 20%+ week to week with the wave; each week is 20%+ above the same week of the last cycle. Every session leads with a 75% set, 90% work comes after an 85% set, and no two sets in a row use the same load. Across the block about 69% of barbell reps are at 75%, 26% at 85% and 4–5% at 90%; nothing goes above 90%.</p></div>
   ${['deadlift','squat','bench','kb'].map(tbl).join('')}
-  <div class="card"><h3>Conditioning</h3><p class="mut">Kettlebell intervals on day 4, plus SkiErg intervals on day 2 in a split week; every other day is easy Zone 2 (20 min: SkiErg, ruck or brisk walk). Intervals: ${toolCfg(se,'swing').r} swings${toolCfg(se,'swing').uni?' (one side)':''} or ${toolCfg(se,'snatch').r} snatches per side per set, one set every ${(se.pw&&se.pw.every)||30} s at a talk-test pace. ${se.iv} interval sets per 4 weeks, split 35/28/22/15% and mirrored to the lifting (the lightest lifting week gets the most). Sessions are 8–20 sets (4–10 min at 30 s); a bigger week splits into two: the larger, kettlebell, on day 4; the smaller, SkiErg (${toolCfg(se,'ski').r} pulls per set), on day 2, so no hinge-heavy intervals come the day before a heavy deadlift or squat session. Hard : easy days per 4 weeks: ${[0,1,2,3].reduce((t,i)=>t+ivWeek(se.iv,i+1).length,0)} : ${16-[0,1,2,3].reduce((t,i)=>t+ivWeek(se.iv,i+1).length,0)}. ${{'31':'Swings, with snatches in each cycle\'s lightest lifting week',alt:'Swings and snatches alternate weekly',swing:'Swings only',snatch:'Snatches only'}[(se.pw&&se.pw.kb)||'alt']}.</p><div class="scroll"><table><tr><th>Wk</th><th>Cycle</th><th>Intervals</th><th>Time</th></tr>${iv}</table></div></div>
+  ${ad.iv?`  <div class="card"><h3>Conditioning</h3><p class="mut">Kettlebell intervals on day 4, plus SkiErg intervals on day 2 in a split week; every other day is easy Zone 2 (20 min: SkiErg, ruck or brisk walk). Intervals: ${toolCfg(se,'swing').r} swings${toolCfg(se,'swing').uni?' (one side)':''} or ${toolCfg(se,'snatch').r} snatches per side per set, one set every ${(se.pw&&se.pw.every)||30} s at a talk-test pace. ${se.iv} interval sets per 4 weeks, split 35/28/22/15% and mirrored to the lifting (the lightest lifting week gets the most). Sessions are 8–20 sets (4–10 min at 30 s); a bigger week splits into two: the larger, kettlebell, on day 4; the smaller, SkiErg (${toolCfg(se,'ski').r} pulls per set), on day 2, so no hinge-heavy intervals come the day before a heavy deadlift or squat session. Hard : easy days per 4 weeks: ${[0,1,2,3].reduce((t,i)=>t+ivWeek(se.iv,i+1).length,0)} : ${16-[0,1,2,3].reduce((t,i)=>t+ivWeek(se.iv,i+1).length,0)}. ${{'31':'Swings, with snatches in each cycle\'s lightest lifting week',alt:'Swings and snatches alternate weekly',swing:'Swings only',snatch:'Snatches only'}[(se.pw&&se.pw.kb)||'alt']}.</p><div class="scroll"><table><tr><th>Wk</th><th>Cycle</th><th>Intervals</th><th>Time</th></tr>${iv}</table></div></div>`:''}
+  ${!ad.iv&&ad.z2?`<div class="card"><h3>Conditioning</h3><p class="mut" style="margin:0">Zone 2 after every session, filling it to about an hour (20 minutes minimum): lighter lifting weeks get more Zone 2: SkiErg, ruck or brisk walk. Intervals are switched off in Setup.</p></div>`:''}
   <div class="card"><h3>Progression</h3><p>End of the block: any 85% or 90% set in the last week at RPE 8 or easier adds ${BUMP.bench} lb (bench) or ${BUMP.squat} lb (squat, deadlift) to that lift's max. Volume then resets.</p><p>Kettlebells: if every ${esc(se.kb.heavyLabel)} set in the last week was done at RPE 7 or easier, its max reps goes up by one.</p><p style="margin:0">Density: when a full 6-minute total reaches 120% of its baseline, add load. Between blocks, move the volume setting one notch: up if lifts got easier or faster and you sleep well; down if sleep suffers or bar speed drops.</p></div>`}
 function lastCheck(){const l=st.logs.slice().reverse().find(l=>!l.v1&&l.cond&&l.cond.chk);return l?` Last check: ${l.cond.chk} W.`:''}
 function lastWatts(k){const l=st.logs.slice().reverse().find(l=>!l.v1&&l.k===k&&l.cond&&l.cond.watts);return l?`Last time: best ${l.cond.watts} W${l.cond.stop?`, stopped after set ${l.cond.stop}`:''}. `:''}
@@ -574,10 +589,13 @@ function vSetup(){const se=st.settings,tm=l=>Math.round(se.e1rm[l]),k=se.kb;
   return`<h2>Setup</h2>
   <div class="card"><h3>Maxes</h3><div class="g3">${['squat','bench','deadlift'].map(l=>`<label>${LIFT[l]}<input inputmode="decimal" data-tm="${l}" value="${tm(l)}"></label>`).join('')}</div>
 </div>
+  <div class="card"><h3>Add-ons</h3><p class="mut" style="margin-top:0">The barbell sessions are the base. Switch these on or off to fit the block's goal; the change applies from the next session, and the barbell plan doesn't change.</p>
+  ${[['dens','Density blocks','6 min after the barbell work (pull-ups, split squats and carries, rows, curls, skull crushers), plus the light work between volume sets (ring rows, get-ups, goblet squats)'],['iv','Intervals','Kettlebell on day 4, SkiErg on day 2 in split weeks, 4–10 min'],['z2','Zone 2','Easy, on the days without intervals: fills the session to about an hour, 20 min minimum']].map(([k2,l,d])=>`<label class="addon"><input type="checkbox" data-add="${k2}" ${addOn()[k2]?'checked':''}><span><b>${l}</b><small class="mut">${d}</small></span></label>`).join('')}
+  <p class="mut" style="margin-bottom:0">Ideas: fat loss, Zone 2 only; building muscle, density + Zone 2; peaking strength, Zone 2 only; fitness, intervals + Zone 2. Keeping Zone 2 on is a good long-term minimum.</p></div>
   <div class="card"><h3>Block</h3><div class="g2"><label>Block length<select id="blen">${[4,8,12].map(n=>`<option value="${n}" ${se.blockLen===n?'selected':''}>${n} weeks</option>`).join('')}</select></label></div>
   <p class="mut" style="margin:10px 0 4px">Volume</p>${slider('load','Main-lift reps per Intro month',se.load)}
   <p class="mut" style="margin-top:6px">4 weeks = Intro; 8 = Intro + Load; 12 = Intro + Load + Peak. Volume sets everything: at ${se.load}, a 12-week block is about ${plan3({load:se.load,blockLen:12}).reduce((t,W)=>t+Object.values(W.lifts).reduce((u,x)=>u+x.T,0),0)} working reps across the four lifts. Hold the slider still for a moment, then slide. Move one notch between blocks: up if lifts got easier or faster and sleep is good; down if sleep suffers, the first 75% rep is slow, or bar speed drops off early.</p></div>
-  ${(()=>{const p=se.pw,sw=toolCfg(se,'swing'),sn=toolCfg(se,'snatch');return`<div class="card"><h3>Intervals (day 2)</h3><div class="g2">
+  ${(()=>{const p=se.pw,sw=toolCfg(se,'swing'),sn=toolCfg(se,'snatch');return`<div class="card"><h3>Intervals${addOn().iv?'':' <span class="mut">(off)</span>'}</h3><div class="g2">
     <label>Kettlebell<select id="pwkb">${[['alt','Alternate weekly'],['31','Swings; snatches in light weeks'],['swing','Swings only'],['snatch','Snatches only']].map(([v2,l])=>`<option value="${v2}" ${(p.kb||'alt')===v2?'selected':''}>${l}</option>`).join('')}</select></label>
     <label>Set every<select id="pwe">${[[30,'30 s · default'],[45,'45 s'],[60,'60 s · double bells']].map(([s2,l])=>`<option value="${s2}" ${(p.every||30)===s2?'selected':''}>${l}</option>`).join('')}</select></label></div>
     <div class="g2" style="margin-top:8px">
@@ -630,7 +648,8 @@ $('app').addEventListener('click',e=>{
 });
 $('app').addEventListener('input',e=>{const t=e.target;if(view.sess){st.draft[view.sess]=collect();save();liveFeedback()}});
 $('app').addEventListener('change',e=>{const t=e.target,se=st.settings,n=+t.value;if(view.sess)return;
-  if(t.dataset.tm){if(n>0)se.e1rm[t.dataset.tm]=n}
+  if(t.dataset.add){se.add={...addOn(),[t.dataset.add]:t.checked};save();toast(`${{dens:'Density',iv:'Intervals',z2:'Zone 2'}[t.dataset.add]} ${t.checked?'on':'off'}`);render();return}
+  else if(t.dataset.tm){if(n>0)se.e1rm[t.dataset.tm]=n}
   else if(t.id==='blen'){se.blockLen=n;if(st.wave.week>n)st.wave.week=n}
   else if(t.id==='pwkb'){se.pw.kb=t.value}
   else if(t.id==='pwe'){se.pw.every=n}
