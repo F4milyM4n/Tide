@@ -37,9 +37,9 @@ Where a light week can't get small enough (its smallest workable session, especi
 
 ## Volume
 
-One setting: **main-lift working reps (75% and up) per Intro month**, 300 / 330 / 360 / 400 / 440 (default 360). Accessories, warm-ups and conditioning aren't counted.
+One setting: **main-lift working reps (75% and up) per Intro month**, 315 / 350 / 380 / 420 / 465 (default 380). Accessories, warm-ups and conditioning aren't counted.
 
-- Lower body splits squat 55% / deadlift 45%; pressing splits clean & press 55% / bench 45%.
+- Lower body splits squat 55% / deadlift 45%; pressing splits clean & press 59% / bench 41%. At 380: squat 99, deadlift 81, clean & press 119, bench 81 reps per Intro month (clean & press 20% above squat).
 - Each lift's week splits about 56% volume session, 44% intensity session; the two are at least 20% apart.
 - Weekly totals change at least 20% week to week, move with the wave, keep each cycle's order, and are at least 20% above the same-ranked week of the previous cycle.
 
@@ -51,7 +51,7 @@ Between blocks, move the setting one notch: up if lifts got easier or faster and
 - 90% work only on intensity days, never above 90%: singles in Intro and Load, doubles in Peak; one in each cycle's rank-3 week, two in its rank-4 week, one in the block's last week (any block length). About 4–5% of barbell reps across a block.
 - Every session leads with a 75% set; 90% work comes after at least one 85% set; no two sets in a row use the same load; back-to-back sets at one weight differ by at least 20%.
 - Kettlebell: double 53s (4–8 reps) alternate with single 70 lb sets (2–3 per arm).
-- Rest: volume sets every 3:00 (deadlift), 2:30 (squat), 2:00 (bench), 1:30 (clean & press); intensity sets every 1:30, 2:30 after a 90% set.
+- Rest (one set every): volume sets 3:30 deadlift, 3:00 squat, 2:00 bench, 1:30 clean & press; intensity sets 2:30 squat and deadlift, 1:30 bench and clean & press; 3:00 after a 90% squat or deadlift set, 2:30 after a 90% bench set.
 - Loads round to 5 lb from the max you enter (100%).
 
 **Stops:** bench and squat 75% sets stop after any set whose fastest rep is more than 15% slower than that lift's first 75% set (adjustable); any heavy set above RPE 8 ends that lift.
@@ -84,7 +84,7 @@ At the end of a block (every 4 weeks in Steady), any 85% or 90% set in the last 
 
 **Set timer:** after you press Start, a short prep countdown (10 s by default; 5–20 s or off in Setup) lets you get in position before the first set. Each set shows its plates per side, and the next-set line shows the next plates and what to add or take off. With Density on, volume sets also show the movement to do between sets (get-ups drop off for the last few deadlift sets). Load levels are colour-coded: 75% green, 85% amber, 90% red.
 
-**Upgrading:** v3.6 adds the Goal setting (Test-prep by default, so current blocks continue) and percentage max increases. v3.5 adds the timer prep countdown and plate lines. v3.4 reorders the block weeks (the Intro peaks in week 3; 4-week blocks run 2, 4, 3, 1) and splits density into a resilience superset and an add-on superset (both on); new supersets start new baselines, and the pull-up and split squat pairs keep theirs. v3.3 adds the add-on switches (all on, so nothing changes until you switch one off) and sizes Zone 2 to fill about an hour. v3.2 maps the old interval settings notch for notch (64→50, 77→59, 88→74, 112→94) and switches the default snatch pattern to alternating weeks. v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
+**Upgrading:** v3.7 raises clean & press volume 20% (the volume notches move with it: 360 becomes 380), lengthens lower-body rests and darkens the timer colours. v3.6 adds the Goal setting (Test-prep by default, so current blocks continue) and percentage max increases. v3.5 adds the timer prep countdown and plate lines. v3.4 reorders the block weeks (the Intro peaks in week 3; 4-week blocks run 2, 4, 3, 1) and splits density into a resilience superset and an add-on superset (both on); new supersets start new baselines, and the pull-up and split squat pairs keep theirs. v3.3 adds the add-on switches (all on, so nothing changes until you switch one off) and sizes Zone 2 to fill about an hour. v3.2 maps the old interval settings notch for notch (64→50, 77→59, 88→74, 112→94) and switches the default snatch pattern to alternating weeks. v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
 
 ## Deploy
 
