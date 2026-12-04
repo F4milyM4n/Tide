@@ -19,17 +19,21 @@ Four sessions per wave week. Days 1–2 are the heavy days (intensity for squat 
 
 **Warm-up** for each barbell lift: 5 reps at 50%, 3 at 60%, 2 at 70%.
 
-## The block
+## The block: two goals
 
-4, 8 or 12 weeks, built from 4-week cycles. Weekly volume follows the ratios 15 / 22 / 28 / 35% (rank 1 = lightest). Every length ends on a lighter week, with one 90% test in the last week, and no block rises more than three weeks in a row.
+Volume follows the ratios 15 / 22 / 28 / 35% across each 4-week wave (rank 1 = lightest). Every step is at least 20% from the week before (including into the next block), and no wave rises more than three weeks in a row.
 
-| Block | Week order (by rank) | Multipliers |
+**Test-prep** (bus bench: you have a test date). Volume grows each cycle, then tapers so you test fresh; pick the length that ends on the test. The last week carries a 90% test.
+
+| Length | Week order (by rank) | Multipliers |
 |---|---|---|
-| 4 weeks | 2, 4, 3, 1 (moderate, heavy, medium, light) | ×1.0 |
-| 8 weeks | Intro 1, 2, 4, 3 · Load 1, 3, 4, 2 | ×1.0, ×1.2 |
-| 12 weeks | Intro 1, 2, 4, 3 · Load 1, 3, 4, 2 · Peak 3, 4, 2, 1 | ×1.0, ×1.2, ×1.44 |
+| 4 weeks | 3, 4, 2, 1 | ×1.0 |
+| 8 weeks | Intro 2, 4, 1, 3 · Load 4, 3, 2, 1 | ×1.0, ×1.2 |
+| 12 weeks | Intro 1, 2, 4, 3 · Load 1, 2, 4, 3 · Peak 3, 4, 2, 1 | ×1.0, ×1.2, ×1.44 |
 
-Volume resets at the end of each block.
+**Steady** (park bench: show up, no test coming). One 4-week wave, 1, 3, 2, 4, repeated with no growth. Volume comes only from the volume setting, which is how you find what you recover from: move it a notch between waves. The max check comes every 4 weeks, in the wave's heaviest week. Good for a calorie deficit, busy stretches, or when recovery is the limit.
+
+Where a light week can't get small enough (its smallest workable session, especially the last week with its 90% test), the planner raises the weeks around it just enough to keep every step 20%+ apart.
 
 ## Volume
 
@@ -74,13 +78,13 @@ The barbell sessions are the base: barbell only, nothing between sets. Density (
 
 ## Progression
 
-At the end of a block, any 85% or 90% set in the last week at RPE ≤ 8 adds 5 lb (bench) or 10 lb (squat, deadlift) to that lift's max. If every 70 lb set in the last week was RPE ≤ 7, its max reps goes up by one. Density pairs add load when a full 6-minute total reaches 120% of baseline.
+At the end of a block (every 4 weeks in Steady), any 85% or 90% set in the last week at RPE ≤ 8 raises that lift's max by 0.2% per week of the block: 0.8% for 4 weeks, 1.6% for 8, 2.4% for 12 (squat 390 → +3.1, +6.2 or +9.4 lb). That caps progress near 10% a year at any length, and the RPE check means it only happens when earned. The max is kept exact; loads still round to 5 lb, so small increases add up. If every 70 lb set in the last week was RPE ≤ 7, its max reps goes up by one. Density supersets progress when a full 6-minute total reaches 120% of baseline.
 
 **Week advancement:** the wave advances once all four sessions are counted; "Skip to next week" forces it.
 
 **Set timer:** after you press Start, a short prep countdown (10 s by default; 5–20 s or off in Setup) lets you get in position before the first set. Each set shows its plates per side, and the next-set line shows the next plates and what to add or take off. With Density on, volume sets also show the movement to do between sets (get-ups drop off for the last few deadlift sets). Load levels are colour-coded: 75% green, 85% amber, 90% red.
 
-**Upgrading:** v3.5 adds the timer prep countdown and plate lines. v3.4 reorders the block weeks (the Intro peaks in week 3; 4-week blocks run 2, 4, 3, 1) and splits density into a resilience superset and an add-on superset (both on); new supersets start new baselines, and the pull-up and split squat pairs keep theirs. v3.3 adds the add-on switches (all on, so nothing changes until you switch one off) and sizes Zone 2 to fill about an hour. v3.2 maps the old interval settings notch for notch (64→50, 77→59, 88→74, 112→94) and switches the default snatch pattern to alternating weeks. v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
+**Upgrading:** v3.6 adds the Goal setting (Test-prep by default, so current blocks continue) and percentage max increases. v3.5 adds the timer prep countdown and plate lines. v3.4 reorders the block weeks (the Intro peaks in week 3; 4-week blocks run 2, 4, 3, 1) and splits density into a resilience superset and an add-on superset (both on); new supersets start new baselines, and the pull-up and split squat pairs keep theirs. v3.3 adds the add-on switches (all on, so nothing changes until you switch one off) and sizes Zone 2 to fill about an hour. v3.2 maps the old interval settings notch for notch (64→50, 77→59, 88→74, 112→94) and switches the default snatch pattern to alternating weeks. v3.1 reorders the days; density baselines stay with their exercise pairs. From v2: maxes, kettlebell settings, interval settings, body log and session logs carry over. Density baselines restart (blocks are now 6 minutes).
 
 ## Deploy
 
