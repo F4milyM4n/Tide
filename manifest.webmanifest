@@ -1,7 +1,7 @@
 {
   "name": "Tide",
   "short_name": "Tide",
-  "description": "Rolling-split training: three short sessions (A, B, C) in rotation, double progression, warm-up, finisher intervals.",
+  "description": "Near-daily strength training in rotating complexes: ladders, singles and open sets, estimated max tracking, travel modes.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
