@@ -1,5 +1,5 @@
 // Tide service worker — bump VERSION on every release so clients pick up the new files.
-const VERSION = 'tide-v4.0.0';
+const VERSION = 'tide-v4.0.1';
 const ASSETS = [
   './',
   './index.html',
@@ -11,8 +11,11 @@ const ASSETS = [
   './icons/apple-touch-icon.png'
 ];
 
+// cache: 'reload' skips the browser's HTTP cache, so a new version never caches the old page.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -23,11 +26,21 @@ self.addEventListener('activate', e => {
   );
 });
 
+// The page itself: network first (so updates show as soon as you're online), cache when offline.
+// Everything else: cache first.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).catch(() =>
-      e.request.mode === 'navigate' ? caches.match('./index.html') : undefined
-    ))
-  );
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request, { cache: 'no-cache' })
+        .then(res => {
+          const copy = res.clone();
+          caches.open(VERSION).then(c => c.put('./index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
 });
