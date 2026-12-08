@@ -7,109 +7,34 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tide">
 <title>Tide</title>
+<meta name="claude:search" content="A workout tracker app for a rolling split: three short full-body sessions (A, B, C) repeated in order, about 12 to 18 minutes each, done nearly daily. Missed days just pause the rotation. It logs reps, adds weight when the top of the rep range is reached, and includes a warm-up checklist, ramp-up sets with plates per side, rest and interval timers, deload and hotel modes. It looks like a calm teal training logbook with Today, Plan, Log and Setup tabs.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 /* VOICE: a calm coach's logbook — precise numbers, few words, trusted mid-set
-   IDEA: a tide table — volume rises and ebbs in Delta 20 waves while heavy sets climb through each cycle
-   PICTURE: the session itself; a three-column tide strip on Today
+   IDEA: a tide — the same three sessions roll in and out, whatever the calendar does
+   PICTURE: the session itself on Today; the A-B-C rotation strip above it
    COLOUR and TYPE: deep sea teal, foam ground, coral only for "do this now"; system type, tabular figures
    LAYOUT: one column, sticky tabs on top, sticky timer at the bottom */
 :root{color-scheme:light dark;--bg:light-dark(#eef5f3,#061b21);--card:light-dark(#fff,#0c2a32);--ink:light-dark(#0b2a33,#e3f0ed);--mut:light-dark(#536c73,#93b3b6);--line:light-dark(#d2e2df,#1c4550);--sea:light-dark(#0e5e6f,#3fa9b4);--sea2:light-dark(#d6eae7,#14404a);--hot:#ff6a4d;--ok:light-dark(#1d7349,#63d49c);--warn:light-dark(#b03f1c,#ff9c80);--hdr:light-dark(#0e5e6f,#0a3640);--bink:light-dark(#fff,#04171c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
 header{position:sticky;top:0;z-index:5;background:var(--hdr);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(4vw,14px) 0}
 .brand{display:flex;align-items:baseline;justify-content:space-between;gap:10px;max-width:760px;margin:0 auto}
 .brand h1{margin:0;font-size:22px}.brand span{font-size:14px;opacity:.9;white-space:nowrap}
 nav{display:flex;max-width:760px;margin:6px auto 0}
 nav button{flex:1;background:none;border:0;color:#fff;opacity:.72;font:600 15px/1 system-ui,sans-serif;padding:12px 6px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
 nav button[aria-current=page]{opacity:1;border-color:var(--hot)}
-main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
-h2{font-size:26px;line-height:1.1;margin:2px 0 10px;text-wrap:balance}h3{font-size:17px;margin:0 0 8px}
-p{margin:0 0 8px}.mut{color:var(--mut);font-size:14px}.ok{color:var(--ok)}.warn{color:var(--warn)}
-.big{font-size:clamp(30px,9vw,42px);font-weight:700;line-height:1.05}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
-.g2,.g3,.g4{display:grid;gap:8px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:420px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-label{display:block;font-size:13px;color:var(--mut)}
-input,select,textarea{display:block;width:100%;font:16px system-ui,sans-serif;padding:9px 10px;margin-top:3px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
-textarea{min-height:90px;font-size:13px}
-.btn{background:var(--sea);color:var(--bink);border:0;border-radius:12px;padding:11px 16px;min-height:44px;font:600 16px system-ui,sans-serif;cursor:pointer}
-.btn.alt{background:var(--sea2);color:var(--ink)}.btn.hot{background:var(--hot);color:#2a0f07}.btn.sm{padding:8px 12px;font-size:14px;min-height:40px}
-.btn:disabled{opacity:.45}
-.chk{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;color:var(--ink);font-size:15px;margin-top:8px}.chk input{width:22px;min-height:22px;margin:0;flex:none}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--sea2);border-radius:12px;padding:4px;gap:4px}
-.seg button{border:0;background:none;color:var(--ink);border-radius:9px;min-height:40px;font:600 15px system-ui,sans-serif;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0003}
-.tide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:150px;align-items:end;margin:8px 0 6px}
-.col{height:100%;display:flex;gap:5px;align-items:flex-end;justify-content:center;border-bottom:2px solid var(--line)}
-.bar{width:36%;border-radius:7px 7px 0 0;background:var(--sea)}.bar.v{background:var(--sea2);border:1px solid var(--line);border-bottom:0}
-.col.dim .bar{opacity:.35}
-.tlab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center;font-size:13px}
-.tlab b{display:block;font-size:15px}.now b{color:var(--hot)}
-.sess{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px;color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
-.sess .d{width:42px;font-weight:700;color:var(--mut)}.sess .n{flex:1}.sess .n b{display:block;font-size:17px}
-.sess.next{border:2px solid var(--hot)}.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--sea2);white-space:nowrap}.tag.done{background:var(--ok);color:var(--card)}
-.set{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;padding:6px 0;border-top:1px solid var(--line)}
-.set .k{font-weight:700;padding-bottom:12px}.set.off{opacity:.4}
-.note{border-left:4px solid var(--hot);padding:8px 12px;background:var(--sea2);border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
-.warm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.warm span{background:var(--sea2);border-radius:8px;padding:4px 8px;font-size:14px;white-space:nowrap}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mut);font-weight:600}
-.scroll{overflow-x:auto}
-#tbar{position:fixed;inset:0;z-index:9;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) calc(14px + env(safe-area-inset-bottom));overflow:auto}
-#tbar[hidden]{display:none}#tbar .tw{display:flex;flex-direction:column;gap:10px;flex:1;max-width:720px;width:100%;margin:0 auto}
-#tbar .ttop{display:flex;justify-content:space-between;align-items:center;font-size:clamp(18px,5vw,28px)}
-#tbar .tlb{font-size:clamp(22px,7vw,44px);font-weight:700;line-height:1.15;text-align:center}
-#tbar .tt{font-size:min(27vw,30vh);font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-#tbar .tnext{font-size:clamp(16px,4.5vw,24px);text-align:center;opacity:.75;min-height:1.2em}
-#tbar .tbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
-#tbar .btn{background:var(--sea2);color:var(--ink);font-size:20px;padding:16px;min-height:56px}
-#tbar .tmin{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:8px 12px;font-size:16px}
-#tbar.mini{inset:auto 0 0 0;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));overflow:visible}
-#tbar.mini .tw{flex-direction:row;align-items:center;gap:10px}#tbar.mini .ttop{order:3;flex:none}#tbar.mini .ttop b{display:none}#tbar.mini .tmin{font-size:14px;padding:8px 10px}
-#tbar.mini .tlb{display:none}#tbar.mini .tt{font-size:34px;flex:1;text-align:left}#tbar.mini .tnext,#tbar.mini #tcnt{display:none}
-#tbar.mini .tbtns{order:2;margin:0;grid-template-columns:auto auto}#tbar.mini .btn{font-size:15px;padding:8px 12px;min-height:0}
-.cnt{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.cnt .ex{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:8px;font-size:clamp(16px,4.5vw,22px)}
-.cnt .ex b{font-variant-numeric:tabular-nums}.cnt .st{background:var(--sea2);color:var(--ink);border:0;border-radius:10px;width:44px;height:44px;font-size:24px;font-weight:700}
-.cnt .rv{min-width:2.2em;text-align:center;font-weight:700}
-.cnt .sum{font-size:clamp(18px,5vw,26px);text-align:center}.cnt .sum b{font-size:1.3em}
-.cnt .row2{display:grid;grid-template-columns:1fr 3fr;gap:10px}
-.cnt .add{background:var(--hot);color:#fff;border:0;border-radius:14px;font-size:clamp(24px,7vw,36px);font-weight:800;min-height:clamp(84px,14vh,140px)}
-.cnt .undo{background:none;border:1px solid currentColor;color:inherit;border-radius:14px;font-size:18px}
-#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;max-width:90vw;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
-#toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
-.wave{display:grid;gap:4px;height:110px;align-items:end;margin:12px 0 4px}
-.wave i{display:block;border-radius:5px 5px 0 0;background:var(--sea2);border:1px solid var(--line);border-bottom:0}
-.wave i.done{background:var(--sea);border-color:var(--sea)}.wave i.now{background:var(--hot);border-color:var(--hot)}
-.wlab{display:grid;gap:4px;text-align:center;font-size:13px;color:var(--mut);border-top:2px solid var(--line);padding-top:4px}.wlab b{color:var(--ink)}
-.set{grid-template-columns:86px minmax(0,1fr) minmax(0,1fr)}.set .k small{font-weight:600;color:var(--mut)}
-.set.hv .k{color:var(--warn)}.hvt{color:var(--warn)}
-tr.cur td{background:var(--sea2)}
-.sl{display:block;margin-top:12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}.slh{display:flex;justify-content:space-between;align-items:baseline}.slh b{font-variant-numeric:tabular-nums}
-.slt{position:relative;height:28px;margin:4px 12px 0}.slt:before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--line)}
-.slf{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--mut)}.slt i{position:absolute;top:10px;width:2px;height:8px;margin-left:-1px;background:var(--line)}
-.slk{position:absolute;top:3px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--card);border:2px solid var(--mut);transition:transform .15s}
-.sl.live .slf{background:var(--sea)}.sl.live .slk{background:var(--sea);border-color:var(--sea);transform:scale(1.25)}.sl:focus-visible .slk{outline:2px solid var(--sea);outline-offset:2px}
-.sll{display:flex;justify-content:space-between;color:var(--mut)}.sl.live .slhint{color:var(--sea)}
-.pt td{padding:5px 4px;white-space:nowrap}.pt u{text-decoration-thickness:2px;text-underline-offset:3px}.t90{color:var(--hot,#d9534f)}.pt tr.cend td{border-bottom:2px solid var(--sea2)}
-.addon{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:12px;margin:12px 0;color:inherit}.addon input{width:24px;height:24px;flex:none;margin:2px 0 0;padding:0}.addon span{display:flex;flex-direction:column;gap:2px}.addon b{font-size:16px;color:var(--ink,inherit)}
-.dg label{display:flex;flex-direction:column;justify-content:space-between}
-#tbar .tnext{white-space:pre-line}#tbar .tsub{font-size:clamp(18px,5.5vw,30px);text-align:center;font-weight:600;opacity:.9;min-height:1.1em}#tbar.mini .tsub{display:none}
-#tbar .tlv{display:inline-block;padding:0 .35em;border-radius:.3em;color:#fff}#tbar .t75{background:#1f7a52}#tbar .t85{background:#b06a00}#tbar .t90{background:#c4321f}
-#tbar{--tpl:light-dark(#8fe0f0,#0b5468);--tadd:light-dark(#ffd166,#8a4b00);--tfo:light-dark(#d4bdff,#4b1fa0);--tnx:light-dark(#d6e6e9,#16343b)}
-#tbar .tpl{color:var(--tpl);font-weight:700}#tbar .tadd{color:var(--tadd);font-weight:800}#tbar .trem{color:var(--tpl);font-weight:800}#tbar .tsame{opacity:.75}#tbar .tprep{color:var(--tadd);font-weight:800;font-size:.8em}#tbar .tnl{opacity:.7}#tbar .tnext{opacity:1;color:var(--tnx);font-weight:600}
-#tbar .tfoot{text-align:center;font-size:clamp(17px,5vw,26px);font-weight:700;color:var(--tfo);min-height:1.2em;margin-top:6px}#tbar .tfl{opacity:.75;font-weight:600}#tbar.mini .tfoot{display:none}
 </style>
-</head>
-<body>
 <header>
-  <div class="brand"><h1>Tide</h1><span id="wk"></span></div>
+  <div class="brand"><h1>Tide</h1><span id="sub"></span></div>
   <nav>
     <button data-tab="today">Today</button>
     <button data-tab="plan">Plan</button>
@@ -117,635 +42,268 @@ tr.cur td{background:var(--sea2)}
     <button data-tab="setup">Setup</button>
   </nav>
 </header>
-<main id="app"></main>
-<div id="tbar" hidden><div class="tw">
-  <div class="ttop"><b id="tttl"></b><button class="tmin" id="tmin" aria-label="Shrink timer">Shrink</button></div>
-  <div class="tlb" id="tlab"></div><div class="tsub" id="tsub"></div><div class="tt" id="ttime">0:00</div><div class="tnext" id="tnext"></div><div class="tfoot" id="tfoot"></div>
-  <div id="tcnt"></div>
-  <div class="tbtns"><button class="btn" id="tpause">Pause</button><button class="btn" id="tstop">Stop</button></div></div></div>
+<style>
+main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+h2{font-size:26px;line-height:1.1;margin:2px 0 10px;text-wrap:balance}h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 8px}.mut{color:var(--mut);font-size:14px}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.g2{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:block;font-size:13px;color:var(--mut)}
+input,select,textarea{display:block;width:100%;font:16px system-ui,sans-serif;padding:9px 10px;margin-top:3px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:90px;font-size:13px}
+.btn{background:var(--sea);color:var(--bink);border:0;border-radius:12px;padding:11px 16px;min-height:44px;font:600 16px system-ui,sans-serif;cursor:pointer}
+.btn.alt{background:var(--sea2);color:var(--ink)}.btn.hot{background:var(--hot);color:#2a0f07}.btn.sm{padding:8px 12px;font-size:14px;min-height:40px}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:8px}.chk input{width:22px;min-height:22px;margin:0;flex:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--sea2);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;color:var(--ink);border-radius:9px;min-height:40px;font:600 15px system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0003}
+.rot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px}
+.rot div{border-radius:12px;padding:10px 8px;background:var(--sea2);text-align:center;border:2px solid transparent}
+.rot b{display:block;font-size:28px;line-height:1}.rot span{font-size:13px;color:var(--mut)}
+.rot .on{border-color:var(--hot);background:var(--card)}
+.blk{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.blk .lab{font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.ex{margin:8px 0 2px}.ex b{font-size:17px}.ex .rng{color:var(--mut);font-size:14px;white-space:nowrap}
+.ramp{font-size:14px;color:var(--mut);margin:2px 0 4px}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:6px}
+.sets input{text-align:center;padding:8px 4px}.sets input.hit{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.wt{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;align-items:end}
+.wt .pl{font-size:14px;color:var(--mut);padding-bottom:12px}
+.note{border-left:4px solid var(--hot);padding:8px 12px;background:var(--sea2);border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}.up{color:var(--ok);font-weight:700}.dn{color:var(--warn);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;z-index:9;display:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<main id="app"><div class="card"><p class="mut">Loading…</p></div></main>
+<style>
+#tbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--hdr);color:#fff;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom))}
+#tbar .tw{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center}
+#ttime{font-size:34px;font-weight:700;line-height:1}#tlab{font-size:14px;opacity:.9}
+#tbar.work #ttime{color:var(--hot)}
+</style>
+<div id="tbar" hidden><div class="tw"><div id="tlab"></div><div id="ttime">0:00</div><button class="btn alt sm" id="tstop">Stop</button></div></div>
 <div id="toast" role="status"></div>
 <script>
 {
-/* ---------- Tide wave engine (pure; no DOM) ---------- */
-const RANK=[0,.15,.22,.28,.35];
-const CYC=[{name:'Intro',mult:1,order:[1,2,3,4]},{name:'Load',mult:1.2,order:[1,3,4,2]},{name:'Peak',mult:1.44,order:[3,4,2,1]}];
-/* Reps rise 20% per cycle; the Peak cycle's 4th-ranked week (week 10) is the block's peak, then weeks 11-12 drop. */
-const PEAK=1.44*.35;
-const WEEKS=Array.from({length:12},(_,i)=>{const ci=Math.floor(i/4),pos=i%4,rank=CYC[ci].order[pos];return{w:i+1,ci,pos,rank,cycle:CYC[ci].name,frac:CYC[ci].mult*RANK[rank]/PEAK}});
-/* v3.6 week orders by goal (rank 1 = lightest).
-   Test-prep (bus bench: a dated test): cycles grow x1.0 / x1.2 / x1.44 and end on a taper; length is chosen to end on the test.
-     4 weeks 3,4,2,1 · 8 weeks 2,4,1,3 / 4,3,2,1 · 12 weeks 1,2,4,3 / 1,2,4,3 / 3,4,2,1.
-   Steady (park bench): one 4-week wave, 1,3,2,4, repeated with no growth; volume is set (and found) with the volume setting.
-   All steps are 20%+ apart, including into the next block, and no block rises more than three weeks in a row. */
-const ORDERS={test:{12:[[1,2,4,3],[1,2,4,3],[3,4,2,1]],8:[[2,4,1,3],[4,3,2,1]],4:[[3,4,2,1]]},steady:{4:[[1,3,2,4]]}},WCACHE={};
-const goalOf=se=>se&&se.goal==='steady'?'steady':'test',effLen=se=>goalOf(se)==='steady'?4:(se.blockLen||12);
-function weeksFor(L,goal='test'){const G=ORDERS[goal]||ORDERS.test;L=G[L]?L:goal==='steady'?4:12;const k=goal+L;if(WCACHE[k])return WCACHE[k];const os=G[L];
-  const nm=ci=>goal==='steady'?'Steady':CYC[ci].name,mult=ci=>goal==='steady'?1:CYC[ci].mult,top=Math.max(...os.map((o,ci)=>mult(ci)*RANK[Math.max(...o)]));
-  return WCACHE[k]=os.flatMap((o,ci)=>o.map((rank,pos)=>({w:ci*4+pos+1,ci,pos,rank,cycle:nm(ci),mult:mult(ci),frac:mult(ci)*RANK[rank]/top})))}
-const weeksOf=se=>weeksFor(effLen(se),goalOf(se));
-/* max increases scale with the time they took: 0.2% of the max per week (0.8% per 4 weeks), kept exact; loads still round to 5 lb */
-const BUMP_PER_WEEK=.002;
-/* Soviet ratios across the week's lifts, and the same ratios inverted for each lift's heavy share. */
-/* Each lift's peak-week INOL is set individually (settings.peak); suggested ranges below. */
-/* Nine settings per lift (Low 1-3, Medium 4-6, High 7-9): [first value, step, default]. Barbell settings below 1.0 change nothing (smallest real session). */
-const PEAK_STEPS={deadlift:[1.0,.05,1.0],squat:[1.0,.1,1.2],bench:[1.1,.1,1.5],kb:[1.35,.1,1.75],hiit:[100,20,160]}/* conditioning sets per 4 weeks */;
-const stepVals=k=>{const[a,s]=PEAK_STEPS[k];return Array.from({length:9},(_,i)=>Math.round((a+s*i)*100)/100)};
-const PEAK_RANGE=Object.fromEntries(['deadlift','squat','bench','kb'].map(k=>{const v=stepVals(k);return[k,[v[0],PEAK_STEPS[k][2],v[8]]]}));/* [min, default, max] */
-const HSHARE={deadlift:.35,squat:.28,bench:.22,kb:.15};
-/* Barbell lifts: fixed 75% and 85% foundation; 85% share 45 -> 41 -> 38% across Intro, Load, Peak (heavy reps +10%/cycle, total reps +20%/cycle).
-   Top singles: see TOP below. */
-/* set sizes: 3-6 at 75%, 2-3 at 85% */
-const MOD_RANGE=[3,6],HEAVY_RANGE=[2,3];
-const MOD=.75,HEAVY=.85,HSPLIT={Intro:.45,Load:.41,Peak:.38};/* polarized: heavy reps rise ~10% a cycle while volume rises 20%, so the extra volume goes to 75% */
-/* Top singles climb by cycle (90 -> 92.5 -> 95% of the block's starting e1RM) so they stay about equally hard as strength rises:
-   one in each cycle's rank-3 week, two in its rank-4 week, and one in the Peak cycle's last week. */
-const TOP={Intro:.9,Load:.925,Peak:.95};
-function topSingles(W){const p=TOP[W.cycle];if(W.cycle==='Peak'&&W.pos===3)return[p];return W.rank===4?[p,p]:W.rank===3?[p]:[]}
-const RAMP=[HEAVY,.9,.925,.95];
-/* Reps to failure -> fraction of 1RM (NSCA table). */
-const RM=[[1,100],[2,95],[3,93],[4,90],[5,87],[6,85],[7,83],[8,80],[9,77],[10,75],[11,70],[12,67],[15,65],[20,58],[30,45]];
-function repsToPct(r){if(r<=1)return 1;for(let i=1;i<RM.length;i++){const[a,pa]=RM[i-1],[b,pb]=RM[i];if(r<=b)return(pa+(pb-pa)*(r-a)/(b-a))/100}return .45}
-function pctToReps(p){for(let i=1;i<RM.length;i++){const[a,pa]=RM[i-1],[b,pb]=RM[i];if(p*100>=pb)return Math.round(a+(b-a)*(pa-p*100)/(pa-pb))}return 30}
-/* Sets are a third to two-thirds of the reps possible at that weight. */
-const setRange=max=>[Math.max(1,Math.ceil(max/3-1e-9)),Math.max(1,Math.floor(2*max/3+1e-9))];
-const r5=v=>Math.floor(v/5+.5)*5;
-const d20=(a,b)=>Math.abs(b/a-1)>=0.2-1e-9;
-/* For each total, the fewest sets of mn..mx reps where every set differs from the one before by at least 20%. */
-const SEQ={};
-function seqTable(mn,mx,top=160){const key=mn+'-'+mx+'-'+top;if(SEQ[key])return SEQ[key];
-  const best={};/* best[t][s] = {n, prev} : fewest sets reaching total t ending with a set of s */
-  for(let s=mn;s<=mx;s++)best[s]={[s]:{n:1,prev:null}};
-  for(let t=mn;t<=top;t++){if(!best[t])continue;for(const s in best[t]){const cur=best[t][s];for(let r=mx;r>=mn;r--){if(!d20(+s,r))continue;const nt=t+r;if(nt>top)continue;best[nt]=best[nt]||{};if(!best[nt][r]||best[nt][r].n>cur.n+1)best[nt][r]={n:cur.n+1,prev:+s}}}}
-  const out={};for(const t in best){let bs=null;for(let s=mx;s>=mn;s--)if(best[t][s]&&(bs==null||best[t][s].n<best[t][bs].n))bs=s;
-    const seq=[];let tt=+t,ss=bs;while(ss!=null){seq.unshift(ss);const p=best[tt][ss].prev;tt-=ss;ss=p}out[t]=seq}
-  return SEQ[key]=out}
-function heavyWork(budget,pct,max,minSets=1){const c=1/(100-100*pct),[mn,mx]=setRange(max);let reps=Math.max(mn*minSets,Math.round(budget/c));
-  const n=Math.max(minSets,Math.ceil(reps/mx));if(n*mn>reps)reps=n*mn;const b=Math.floor(reps/n),r=reps%n;
-  return{pct,max,mn,mx,reps,sets:Array.from({length:n},(_,i)=>b+(i<r?1:0)),inol:reps*c}}
-/* Moderate total nearest the target that splits cleanly, and at least 20% away from last week's total for this lift. */
-function pickTotal(raw,heavy,prev,table,dir){const ts=Object.keys(table).map(Number).filter(t=>prev==null||d20(prev,t+heavy));
-  /* closest to target; a step against the wave's direction counts as one rep further away */
-  const cost=t=>Math.abs(t-raw)+(prev!=null&&dir&&Math.sign(t+heavy-prev)!==dir?3:0);
-  /* never step against the wave when a total in the right direction exists */
-  const ok=ts.filter(t=>prev==null||!dir||Math.sign(t+heavy-prev)===dir),pool=ok.length?ok:ts;
-  pool.sort((a,b)=>cost(a)-cost(b)||b-a);return pool[0]}
-function interleave(mod,heavy){const out=[],h=[...heavy];mod.forEach(r=>{out.push({k:'mod',r});if(h.length)out.push({k:'heavy',r:h.shift()})});h.forEach(r=>out.push({k:'heavy',r}));return out}
-const LIFTS=['deadlift','bench','squat','kb'];
-/* Whole block: every lift, every week. */
-function blockPlan(se){const L=se.blockLen,pk=se.peak||{},prev={},out=[];
-  for(let w=1;w<=L;w++){const W=WEEKS[w-1],row={...W,lifts:{}};
-    for(const id of LIFTS){const kb=id==='kb',inol=(pk[id]??PEAK_RANGE[id][1])*W.frac;
-      if(!kb){row.lifts[id]=barbellWeek(se,id,W,w,inol,prev);continue}
-      const mp=kb?repsToPct(se.kb.modMax):.75,mmax=kb?se.kb.modMax:10,[mn,mx]=setRange(mmax);
-      const hp=kb?repsToPct(se.kb.heavyMax):RAMP[W.pos],hmax=kb?se.kb.heavyMax:pctToReps(hp);
-      const h=heavyWork(inol*HSHARE[id],hp,hmax,kb?1:2),tab=seqTable(mn,mx);
-      const dir=w>1?Math.sign(W.frac-WEEKS[w-2].frac):0,raw=Math.max(mn,(inol-h.inol)*(100-100*mp)),tot=pickTotal(raw,h.reps,prev[id]??null,tab,dir);prev[id]=tot+h.reps;
-      const e=kb?null:se.e1rm[id],load=kb?se.kb.modLoad:r5(e*mp),hload=kb?se.kb.heavyLoad:Math.max(r5(e*hp),r5(e*mp)+5);
-      row.lifts[id]={id,inol,target:inol,mp,mn,mx,load,hload,mod:tab[tot],modReps:tot,h,tot:tot+h.reps,seq:interleave(tab[tot],h.sets),
-        actual:tot/(100-100*mp)+h.inol}}
-    out.push(row)}
-  return out}
-/* One barbell lift for one week: 75% sets (4-6), 85% sets (2-4), and any top singles.
-   Picks the 75%/85% totals nearest the INOL target with ~45% of reps at 85%, keeping the week's
-   total reps at least 20% from last week's and moving with the wave. */
-const WR=2;/* weight on hitting the cycle's 85% share vs the week's rep target */
-function barbellWeek(se,id,W,w,inol,prev){const e=se.e1rm[id],tops=topSingles(W),c=p=>1/(100-100*p);
-  const [mn,mx]=MOD_RANGE,[hn,hx]=HEAVY_RANGE,tm=seqTable(mn,mx),th=seqTable(hn,hx);
-  /* reps (not INOL) scale with the cycle: size the week at Intro's mix, then split it at this cycle's mix */
-  const hs0=HSPLIT[W.cycle],hi=HSPLIT.Intro,rest=Math.max(0,inol-tops.reduce((s,p)=>s+c(p),0)),R=rest/((1-hi)*c(MOD)+hi*c(HEAVY)),x=(1-hs0)*R,y=hs0*R;
-  const dir=w>1?Math.sign(W.frac-WEEKS[w-2].frac):0,p0=prev[id]??null,hist=(prev['_'+id]||[]).filter(h=>h.ci===W.ci),same=(prev['_'+id]||[]).find(h=>h.ci===W.ci-1&&h.rank===W.rank);let best=null;
-  for(const strict of[true,false]){if(best)break;
-    for(const a of[...(tops.length?[0]:[]),...Object.keys(tm).map(Number)])for(const b of[0,...Object.keys(th).map(Number)]){if(!a&&!b)continue;if(!a&&!tops.length)continue;const t=a+b+tops.length;
-      if(strict&&p0!=null&&(!d20(p0,t)||(dir&&Math.sign(t-p0)!==dir)))continue;
-      /* keep the cycle's order: more reps than every lighter week in this cycle, fewer than every heavier one */
-      if(strict&&hist.some(h=>Math.sign(t-h.t)!==Math.sign(W.rank-h.rank)))continue;
-      /* each cycle carries 20% more reps than the last, week for week at the same rank */
-      if(strict&&same&&t<Math.round(same.t*1.2))continue;
-      const cost=2*Math.abs(t-x-y-tops.length)+Math.abs(a-x)+Math.abs(b-y)+WR*Math.abs(b/(a+b)-hs0)+(a?0:3);
-      if(!best||cost<best.cost)best={cost,a,b}}}
-  const{a,b}=best;prev[id]=a+b+tops.length;(prev['_'+id]=prev['_'+id]||[]).push({ci:W.ci,rank:W.rank,t:prev[id]});
-  const load=r5(e*MOD),hload=Math.max(r5(e*HEAVY),load+5);
-  const topL=tops.map(p=>({pct:p,load:Math.max(r5(e*p),hload+5)}));
-  const hs=b?th[b]:[],h={pct:HEAVY,max:pctToReps(HEAVY),mn:hn,mx:hx,reps:b,sets:hs,inol:b*c(HEAVY)};
-  const ms=a?tm[a]:[],seq=interleave(ms,hs).map(q=>({...q,load:q.k==='mod'?load:hload}));
-  seq.splice(a?1:0,0,...topL.map(t=>({k:'heavy',r:1,top:true,pct:t.pct,load:t.load})));
-  return{id,inol,target:inol,mp:MOD,mn,mx,load,hload,mod:ms,modReps:a,h,tops:topL,tot:a+b+tops.length,seq,
-    actual:a*c(MOD)+b*c(HEAVY)+tops.reduce((s,p)=>s+c(p),0)}}
-/* Readiness tiers. Reduced: about 20% fewer moderate reps, one heavy set. Minimum: one heavy set, nothing else. */
-function tierRx(rx,tier){if(tier==='full')return rx;rx={...rx,tops:[]};const tab=seqTable(rx.mn,rx.mx);
-  if(tier==='reduced'){const ts=Object.keys(tab).map(Number).filter(t=>t<=Math.max(rx.mn,Math.round(rx.modReps*.8)));const t=ts.length?Math.max(...ts):rx.mn;
-    const hs=[rx.h.mn];return{...rx,mod:tab[t],modReps:t,h:{...rx.h,reps:rx.h.mn,sets:hs},tot:t+rx.h.mn,seq:interleave(tab[t],hs)}}
-  return{...rx,mod:[],modReps:0,h:{...rx.h,reps:rx.h.mn,sets:[rx.h.mn]},tot:rx.h.mn,seq:[{k:'heavy',r:rx.h.mn}]}}
-/* Conditioning: density sets paced by the talk test, one set every 30 s by default. Volume is counted in sets so the tools
-   are equivalent (a set of 10 swings ~ a set of 5 snatches ~ a set of 5 pulls). A 4-week set total is spread over the weeks
-   by the 15/22/28/35 ratios mirrored to the lifting wave (heaviest lifting week = least conditioning), the same every cycle.
-   Each week splits into 1-4 sessions of 12-28 sets, consecutive sessions 20%+ apart, using the fewest sessions within 10%
-   of the week's target. Sessions go on bench, then C&P, deadlift and squat (replacing Zone 2 there).
-   Tools: the kettlebell on bench day (swings three weeks of four, snatches in each cycle's lightest lifting week, by default), the SkiErg everywhere else. */
-const PMODE={ski:{name:'SkiErg pulls',unit:'pulls',r:5,uni:false},swing:{name:'Kettlebell swings',unit:'swings',r:10,uni:false},snatch:{name:'Kettlebell snatches',unit:'snatches',r:5,uni:true}};
-const INT={stop:.9,menu:[12,16,20,24,28],check:20,days:{1:['B'],2:['B','D'],3:['A','B','D'],4:['A','B','C','D']}};
-/* the tool for a day and week: kettlebell on bench day, SkiErg elsewhere */
-function condTool(se,day,week){const p=se.pw||{};if(day!=='B')return'ski';const kb=p.kb||'31';
-  if(kb==='31')return weeksOf(se)[week-1].rank===1?'snatch':'swing';/* snatches in each cycle's lightest bench week, swings the other three */
-  return kb==='alt'?(week%2?'swing':'snatch'):kb}
-function toolCfg(se,mode){const p=(se.pw||{})[mode]||{},m=PMODE[mode];return{mode,m,r:Math.max(2,Math.min(20,p.r||m.r)),uni:mode==='snatch'?true:mode==='swing'?!!p.uni:false,bell:p.bell||''}}
-function condPlan(se){const RK=[0,.15,.22,.28,.35],total=se.hiitPeak,menu=INT.menu;
-  const seqs={};/* all session sequences of length 1-4 from the menu with consecutive sizes 20%+ apart */
-  for(const n of[1,2,3,4]){let cur=menu.map(v=>[v]);for(let k=1;k<n;k++)cur=cur.flatMap(s=>menu.filter(v=>d20(s[s.length-1],v)).map(v=>[...s,v]));seqs[n]=cur}
-  const out=[];let last=null,prev=null;
-  for(const W of WEEKS.slice(0,se.blockLen)){const t=total*RK[5-W.rank],dir=prev?Math.sign(t-prev.t):0,inCyc=out.filter(o=>o.ci===W.ci);let best=null;
-    /* week totals: 20%+ from last week, moving with the wave, and keeping this cycle's order */
-    const okTot=sum=>!prev||(d20(prev.sum,sum)&&Math.sign(sum-prev.sum)===dir&&inCyc.every(o=>Math.sign(sum-o.total)===Math.sign(t-o.target)));
-    for(const strict of[true,false]){if(best)break;
-      for(const n of[1,2,3,4]){for(const s of seqs[n]){if(last!=null&&!d20(last,s[0]))continue;const sum=s.reduce((a,b)=>a+b,0),err=Math.abs(sum-t);
-          if(strict&&!okTot(sum))continue;
-          const mx=Math.max(...s);/* ties: fewer sessions, then the shortest longest session */
-          if(!best||err<best.err-1e-9||(Math.abs(err-best.err)<1e-9&&(n<best.s.length||(n===best.s.length&&mx<best.mx))))best={s,err,sum,mx}}
-        if(best&&best.err<=.1*t)break}}
-    prev={t,sum:best.sum};
-    const days=INT.days[best.s.length],sess={};days.forEach((d,i)=>sess[d]=best.s[i]);
-    out.push({w:W.w,ci:W.ci,target:t,total:best.sum,sessions:sess,sizes:best.s});last=best.s[best.s.length-1]}
-  return{weeks:out}}
-
-/* ===== v3: reps-based plan, each lift twice a week =====
-   One setting: main-lift working reps (75%+) per Intro month. Pairs: lower (squat 55% / deadlift 45%) and pressing
-   (clean & press 55% / bench 45%). Weeks follow the cycle orders with x1.0 / 1.2 / 1.44 per cycle. Each lift's week splits
-   into a volume session (56%, mostly 75%) and an intensity session (44%, about 40% at 85/90%). 90% work only: singles in
-   Intro and Load, doubles in Peak; one in each cycle's rank-3 week, two in its rank-4 week, one in the block's last week.
-   Every session leads with a 75% set, the 90% work follows an 85% set, and no two sets in a row use the same load.
-   Rules: weekly totals 20%+ apart and moving with the wave, each cycle's order kept, each week 20%+ above the same
-   week of the previous cycle, the two sessions 20%+ apart, back-to-back sets at one weight 20%+ apart. */
-/* v3.7: clean & press +20% (Delta 20) with the other lifts unchanged, so the total and its notches rise with it (360 -> 380) */
-const LOAD_STEPS=[315,350,380,420,465],LOAD_DEF=380,SHARE3={squat:99/380,deadlift:81/380,kb:118.8/380,bench:81/380};
-const SPLIT3=.44,SH3={vol:.2,int:.4};
-const T75=seqTable(3,6,300),T85=seqTable(2,3,300),K53=seqTable(4,8,300),K70=seqTable(2,3,300),tkeys=t=>Object.keys(t).map(Number);
-function tops3(W,last){const n=last?1:W.rank===4?2:W.rank===3?1:0;return Array(n).fill(W.cycle==='Peak'?2:1)}
-/* order a session: lead with 75%, 90% only after an 85% set, never the same load twice in a row when avoidable */
-function arrange3(m75,m85,tp){const L=m75.map(r=>({r,l:75})),H=m85.map(r=>({r,l:85})),T=tp.map(r=>({r,l:90})),out=[L.shift()];let seen85=false;
-  while(L.length+H.length+T.length){const prev=out[out.length-1].l,c=[];
-    if(L.length&&prev!==75)c.push('L');if(H.length&&prev!==85)c.push('H');if(T.length&&seen85&&prev!==90)c.push('T');
-    let pick;if(!c.length)pick=H.length?'H':L.length?'L':'T';else{const w={L:L.length,H:H.length*1.3,T:T.length*1.6};pick=c.sort((a,b)=>w[b]-w[a])[0]}
-    const x=(pick==='L'?L:pick==='H'?H:T).shift();if(x.l===85)seen85=true;out.push(x)}
-  let rep=0;for(let i=1;i<out.length;i++)if(out[i].l===out[i-1].l)rep++;return{seq:out,rep}}
-const COMP={};
-function comp3(n,type,kb,tp){const key=[n,type,kb?1:0,tp.join('.')].join('|');if(key in COMP)return COMP[key];
-  const tr=tp.reduce((s,x)=>s+x,0),w=n-tr;let best=null;
-  if(w>=3){const TA=kb?K53:T75,TB=kb?K70:T85;
-    for(const a of tkeys(TA)){const b=w-a;if(b<0)continue;if(b>0&&!(b in TB))continue;const m75=TA[a],m85=b?TB[b]:[];if(tp.length&&!m85.length)continue;
-      const ar=arrange3(m75,m85,tp),c=Math.abs((b+tr)/n-SH3[type])*6+ar.rep*3+(m75.length+m85.length)*.05;if(!best||c<best.c)best={c,seq:ar.seq}}}
-  return COMP[key]=best}
-const PLAN3={};
-function plan3(se){const month=se.load||LOAD_DEF,L=effLen(se),G=goalOf(se),key=month+'|'+L+'|'+G;if(PLAN3[key])return PLAN3[key];
-  const RK=[0,.15,.22,.28,.35],ws=weeksFor(L,G),out=ws.map(W=>({...W,lifts:{}}));
-  /* floors: a light week can't shrink below its smallest workable session (the last week carries the 90% test), so the weeks that must
-     sit 20%+ above it, or be heavier than it in the same cycle, get a minimum; then each lift is planned in one pass */
-  const minT=(W,wi,kb)=>{const tp=kb?[]:tops3(W,wi===L-1);for(let T=4;T<=60;T++)for(let Ls=3;Ls<T;Ls++){const H=T-Ls;if(Ls<H&&d20(Ls,H)&&comp3(Ls,'int',kb,tp)&&comp3(H,'vol',kb,[]))return T}return 4};
-  for(const [id,sh] of Object.entries(SHARE3)){const kb=id==='kb',hist=[];let prev=null;const floor=ws.map((W,wi)=>minT(W,wi,kb));
-    for(let it=0;it<8;it++){let ch=false;const up=(i,v)=>{if(v>floor[i]){floor[i]=v;ch=true}};
-      for(let wi=0;wi<L;wi++){const W=ws[wi];
-        if(wi<L-1&&W.frac>ws[wi+1].frac)up(wi,Math.ceil(floor[wi+1]*1.25-1e-9));/* a drop of 20%+ needs the week before to be 25%+ bigger */
-        if(wi>0&&W.frac>ws[wi-1].frac)up(wi,Math.ceil(floor[wi-1]*1.2-1e-9));
-        ws.forEach((V,j)=>{if(V.ci===W.ci&&V.rank<W.rank)up(wi,floor[j]+1)})}
-      if(L>1&&ws[0].frac>ws[L-1].frac)up(0,Math.ceil(floor[L-1]*1.2-1e-9));
-      if(!ch)break}
-    ws.forEach((W,wi)=>{const m=W.mult,tgt=month*sh*m*RK[W.rank],tp=kb?[]:tops3(W,wi===L-1),aim=Math.max(tgt,floor[wi]||0);
-      const f=m*RK[W.rank],dir=prev?Math.sign(f-prev.f):0,same=hist.find(h=>h.ci===W.ci-1&&h.rank===W.rank),inC=hist.filter(h=>h.ci===W.ci);let best=null;
-      for(const strict of[true,false]){if(best)break;
-        for(let T=8;T<=140;T++){if(prev&&!d20(prev.T,T))continue;if(Math.abs(T-aim)>Math.max(6,.25*tgt)&&strict)continue;if(T<(floor[wi]||0))continue;
-          if(strict){if(dir&&prev&&Math.sign(T-prev.T)!==dir)continue;if(wi===L-1&&L>1&&!d20(out[0].lifts[id].T,T))continue;/* into the next block, when sizes allow */if(same&&T<Math.round(same.T*1.2))continue;if(inC.some(h=>Math.sign(T-h.T)!==Math.sign(W.rank-h.rank)))continue}
-          for(let Ls=3;Ls<T;Ls++){const H=T-Ls;if(Ls>=H||!d20(Ls,H))continue;const iv=comp3(Ls,'int',kb,tp),vv=comp3(H,'vol',kb,[]);if(!iv||!vv)continue;
-            const cost=2*Math.abs(T-aim)+Math.abs(Ls-SPLIT3*T)+iv.c+vv.c;if(!best||cost<best.cost)best={cost,T,Ls,H,iv,vv}}}}
-      out[wi].lifts[id]={T:best.T,vol:best.vv.seq,int:best.iv.seq,tgt};hist.push({T:best.T,ci:W.ci,rank:W.rank});prev={T:best.T,f}});}
-  return PLAN3[key]=out}
-/* interval session on day 2: sets mirrored to the lifting rank (most in the lightest lifting week) */
-/* intervals: one setting, sets per 4 weeks (50 / 59 / 74 / 94). Each week gets 35/28/22/15% of it, mirrored to the lifting
-   (lightest lifting week gets 35%). A week uses the fewest sessions of 8-20 sets (4-10 min at 30 s), two sessions 20%+ apart.
-   50 = one session every week; 59 = one week with a second session; 74 = two weeks; 94 = three weeks. */
-const IV_STEPS=[50,59,74,94],IV_DEF=50,IV_MIN=8,IV_CAP=20,IVR={1:.35,2:.28,3:.22,4:.15};
-function ivWeek(S,rank){const t=Math.round(S*IVR[rank]);if(t<=IV_CAP)return[t];
-  for(let a=IV_MIN;a<=IV_CAP;a++){const b=t-a;if(b>=IV_MIN&&b<a&&d20(b,a))return[a,b]}return[IV_CAP,t-IV_CAP]}
-if(typeof module!=='undefined')module.exports={weeksFor,weeksOf,effLen,goalOf,BUMP_PER_WEEK,ORDERS,IV_STEPS,IV_DEF,ivWeek,IVR,PMODE,condTool,toolCfg,PEAK_STEPS,stepVals,TOP,barbellWeek,topSingles,MOD,HEAVY,condPlan,INT,WEEKS,CYC,PEAK_RANGE,HSHARE,RAMP,repsToPct,pctToReps,setRange,seqTable,heavyWork,blockPlan,tierRx,plan3,LOAD_STEPS,LOAD_DEF,SHARE3,tops3,arrange3};
-
-/* ---------- app ---------- */
-const VERSION='3.7.0',KEY='tide.v2',OLDKEY='tide.v1';
-/* max increases: BUMP_PER_WEEK (0.2% of the max per week of the block), kept exact; loads round to 5 lb */
-const bumpPct=()=>BUMP_PER_WEEK*effLen(st.settings),bumpLb=l=>st.settings.e1rm[l]*bumpPct();
-const LIFT={squat:'Squat',bench:'Bench press',deadlift:'Deadlift',kb:'Kettlebell clean & press'};
-/* v3: every day pairs one lower-body and one upper-body lift: a volume session for one and an intensity session for the other */
-/* v3.1: intensity early in the week (days 1-2, after the longest rest), volume late (days 3-4); squat and deadlift alternate,
-   as do clean & press and bench. Density and conditioning are placed so nothing loads the next session's barbell lift:
-   single-leg work and carries follow the short squat-intensity session (usually before a rest day), and the kettlebell
-   intervals end the week. Density keys stay with their exercise pairs so baselines carry over. */
-/* density: between-set work and a base superset (resilience) come with Density; the add-on superset (extra muscle) has its own switch.
-   ex: [name, unit, default per round]. Placement keeps grip, biceps and low-back work away from the day before deadlift intensity,
-   leg work on day 2 (usually before a rest day), and arms once a week on day 4. Keys stay with their exercise groups so baselines carry over. */
-const S={
-  A:{vol:'bench',int:'deadlift',cond:'z2',fill:'Ring rows',pair:'Ring rows between bench sets',
-    dens:{key:'N1',ex:[['Neck bridge holds','holds',4],['Band walks','trips',2]],note:'Neck: build up over weeks. Start with hand-resisted holds in four directions (10 s each = 1 hold), then front and back bridges with your hands taking most of the weight on a mat, and only later less hand support. Stop for tingling, pain down an arm or a headache. Band walks: band around the ankles, 10 steps sideways each way = 1 trip, alternating with monster walks.'},
-    dx:{key:'A',ex:[['Pull-ups','reps',5],['Hanging knee raises','reps',8]]}},
-  B:{vol:'kb',int:'squat',cond:'z2',fill:'Band pull-aparts',pair:'Band pull-aparts between clean &amp; press sets',
-    dens:{key:'C',ex:[['Split squats','reps',6],['Suitcase carries','trips',2]],note:'Rear-foot-elevated split squats, 5–8 per leg, holding the carry bell (goblet or suitcase), alternating with suitcase carries with the same bell, 20 m each side = 1 trip. Keep the split squats short of failure. Log split squat reps (both legs).'},
-    dx:{key:'X2',ex:[['Ring rows','reps',8],['Ring fallouts','reps',6]],note:'Ring rows, then ring fallouts (kneeling to start): arms long, lean out until your trunk is about to sag, pull back. 2–3 reps short of failure.'}},
-  C:{vol:'deadlift',int:'bench',cond:'z2',fill:'Turkish get-up, 1 per side',fillSkip:2,pair:'Turkish get-up, 1 per side, with a bell you could do 5 with, between deadlift sets; skip it before the last few sets, since bench intensity follows',
-    dens:{key:'N3',ex:[['Crawling','trips',2],['Side plank holds','holds',2]],note:'Crawl forward and back on hands and toes, knees just off the floor, 10 m = 1 trip (vary: backwards, sideways, leopard). Side plank 20 s per side = 1 hold.'},
-    dx:{key:'X3',ex:[['Band face pulls','reps',12],['Band roll-ups','reps',6]],note:'Band face pulls to eye level, elbows high. Band roll-ups: lying on your back holding a band anchored behind you, roll up slowly against it, one vertebra at a time, and back down.'}},
-  D:{vol:'squat',int:'kb',cond:'iv',fill:'Pull-ups, 3–5 easy reps',pair:'Pull-ups, 3–5 easy reps, between squat sets (in a compressed week, band pull-aparts instead)',
-    dens:{key:'N4',ex:[['Band Pallof press','reps',10],['Band dead bugs','reps',8]],note:'Pallof press: band anchored to the side at chest height, press out and hold 2 s, both sides. Dead bugs: arms pulling a band overhead, alternate legs slowly, low back flat.'},
-    dx:{key:'X4',ex:[['Curls','reps',6],['Upright rows','reps',6],['Skull crushers','reps',6]],note:'One straight bar, one weight: pick it for curls. Curls with a grip slightly wider than your shoulders; upright rows with a grip at shoulder width or wider, elbows no higher than your shoulders; skull crushers lowered to the crown of your head. If an elbow complains, swap skull crushers for band push-downs.'}}
-};
-const SHORT={squat:'Squat',bench:'Bench',deadlift:'Deadlift',kb:'Clean &amp; press'};
-/* rest (one set every...): longer for the lower-body lifts, which cost more per set; 90% sets get extra time */
-const EVERY={deadlift:210,bench:120,squat:180,kb:90},INT_EV={deadlift:150,squat:150,bench:90,kb:90},TOP_EV={deadlift:180,squat:180,bench:150,kb:150};
-const STOP={deadlift:'rpe',kb:'rpe',bench:'vbt',squat:'vbt'};
-const isLower=l=>l==='squat'||l==='deadlift',sName=k=>{const s=S[k],[x,y]=isLower(s.int)?[s.int,s.vol]:[s.vol,s.int];return`${SHORT[x]} + ${SHORT[y]}`};
-const ORDER=['A','B','C','D'];
-const RPE_SEQ=[100,97.8,95.5,93.9,92.2,90.7,89.2,87.8,86.3,85.0,83.7,82.4,81.1,79.9,78.6,77.4,76.2,75.1,73.9];
-const rpePct=(reps,rpe)=>{const i=Math.round((reps-1)*2+(10-rpe)*2);return reps>=1&&reps<=6&&rpe>=6&&rpe<=10&&i>=0&&i<RPE_SEQ.length?RPE_SEQ[i]:null};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad=n=>String(n).padStart(2,'0');
-const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const mmss=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
-const pct=x=>Math.round(x*200)/2+'%';
+const KEY='tide.v4',V3KEY='tide.v2',VER='4.0.0';
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const PAIRS=[15,25,35,53],BELLS=[15,25,35,53,70,88,106];
+/* [name, slot, implement, range type, flags] — bb barbell, kb2 pair, kb1 single, db dumbbell, bw bodyweight, bwl bodyweight + added load; flags: l lower body, u per side, d two movements on one implement */
+const EX={
+ zercher:['Zercher squat','squat','bb','main','l'],back_sq:['Back squat','squat','bb','main','l'],front_sq:['Front squat','squat','bb','main','l'],
+ kb_fsq:['Double KB front squat','squat','kb2','main','l'],goblet:['Goblet squat','squat','kb1','acc','l'],db_goblet:['DB goblet squat','squat','db','acc','l'],
+ kb2_cp:['Double KB clean & press','press','kb2','main',''],kb2_press:['Double KB press','press','kb2','main',''],kb1_press:['Single KB press','press','kb1','main','u'],ohp:['Overhead press','press','bb','main',''],db_press:['DB shoulder press','press','db','main',''],
+ tgu:['Turkish get-up','core','kb1','skill','u'],db_tgu:['DB Turkish get-up','core','db','skill','u'],
+ bench:['Bench press','bench','bb','main',''],kb_floor:['Double KB floor press','bench','kb2','main',''],ring_pu:['Ring push-up','bench','bw','acc',''],db_bench:['DB bench press','bench','db','main',''],
+ pullup:['Pull-up','pull','bwl','acc',''],chinup:['Chin-up','pull','bwl','acc',''],db_pullover:['DB pullover','pull','db','acc',''],
+ curl_skull:['Curl + skull crusher (one bar)','arms','bb','acc','d'],db_curl_skull:['DB curl + skull crusher','arms','db','acc','d'],
+ dl:['Deadlift','hinge','bb','main','l'],rdl:['Romanian deadlift','hinge','bb','main','l'],sl_rdl:['Single-leg KB RDL','hinge','kb1','acc','lu'],db_rdl:['DB Romanian deadlift','hinge','db','main','l'],
+ ring_row:['Ring row','row','bw','acc',''],kb_row:['KB row','row','kb1','acc','u'],db_row:['DB row','row','db','acc','u'],
+ kb_ss:['Double KB split squat','single','kb2','acc','lu'],kb_rl:['Double KB reverse lunge','single','kb2','acc','lu'],bb_ss:['Barbell split squat','single','bb','acc','lu'],db_ss:['DB split squat','single','db','acc','lu']};
+const SLOTS={squat:{n:'Squat',sets:2,home:'zercher',hotel:'db_goblet'},press:{n:'Press',sets:2,home:'kb2_cp',hotel:'db_press'},core:{n:'Get-up',sets:2,home:'tgu',hotel:'db_tgu'},
+ bench:{n:'Bench',sets:2,home:'bench',hotel:'db_bench'},pull:{n:'Pull',sets:2,home:'pullup',hotel:'db_pullover'},arms:{n:'Arms',sets:2,home:'curl_skull',hotel:'db_curl_skull'},
+ hinge:{n:'Hinge',sets:2,home:'dl',hotel:'db_rdl'},row:{n:'Row',sets:2,home:'ring_row',hotel:'db_row'},single:{n:'Single leg',sets:2,home:'kb_ss',hotel:'db_ss'}};
+const ROT=[{id:'A',n:'Squat · Press',b:[['squat','press'],['core']],hiit:true},{id:'B',n:'Bench · Pull',b:[['bench','pull'],['arms']],hiit:true},{id:'C',n:'Hinge · Single leg',b:[['hinge','row'],['single']],hiit:false}];
+const RNG={main:[6,10],acc:[8,12],skill:[1,3]};
+const WARM=['Goblet squat hold, pry side to side — 45 s','Halos — 5 each way','Banded hip hinge — 10','Bear crawl forward and back — 30 s'];
+const DEF_W={kb_fsq:35,goblet:53,kb2_cp:53,kb2_press:53,kb1_press:53,tgu:35,kb_floor:53,pullup:0,chinup:0,curl_skull:65,sl_rdl:53,kb_row:53,kb_ss:35,kb_rl:35,bb_ss:95};
+const TM_MAP={back_sq:['squat',1],zercher:['squat',.85],front_sq:['squat',.85],dl:['dl',1],rdl:['dl',.7],bench:['bench',1],ohp:['bench',.65]};
 
-const DEF=()=>({settings:{e1rm:{squat:390,bench:250,deadlift:395},vl:15,bar:45,goal:'test',blockLen:12,load:380,iv:50,prep:10,add:{dens:true,densx:true,iv:true,z2:true},pw:{every:30,kb:'alt',ski:{r:5},swing:{r:10,uni:false,bell:''},snatch:{r:5,bell:''}},
-  kb:{modLabel:'2 × 53 lb',modLoad:53,modMax:12,heavyLabel:'70 lb',heavyLoad:70,heavyMax:5}},
-  rev:17,wave:{block:1,week:1},logs:[],vbase:{},dens:{},flags:{bump:{},kb:false},body:[],draft:{}});
-let st;
-function load(){let d=DEF();try{const raw=localStorage.getItem(KEY);
-  if(raw){const p=JSON.parse(raw);d={...d,...p,settings:{...d.settings,...p.settings,add:{...d.settings.add,...(p.settings&&p.settings.add||{})},kb:{...d.settings.kb,...(p.settings&&p.settings.kb||{})}},flags:{...d.flags,...p.flags}};
-    /* earlier builds defaulted to a 10% velocity stop; move it to 15% */
-    if(!p.rev&&d.settings.vl===10)d.settings.vl=15;
-    /* rev 3 rescaled volume (75/85 base, lighter final cycle): the old 1.7 default becomes 1.4 */
-    /* rev 4: one volume level became a peak INOL per lift; start everyone at the defaults */
-    if((p.rev||0)<4){d.settings.peak={...DEF().settings.peak};delete d.settings.cap}
-    d.settings.peak={...DEF().settings.peak,...(d.settings.peak||{})};
-    /* rev 5: percentages are of the max as entered (100%), not entered/0.9; keep the numbers you typed */
-    if((p.rev||0)<5&&p.settings&&p.settings.tmIs90!==false)for(const l in d.settings.e1rm)d.settings.e1rm[l]=Math.round(d.settings.e1rm[l]*.9);
-    delete d.settings.tmIs90;
-    /* rev 6: SkiErg intervals (rounds) became power sets (pulls per week) */
-    if((p.rev||0)<9){d.settings.hiitPeak=DEF().settings.hiitPeak;if(d.settings.pw)d.settings.pw.every=30}/* rev 9: conditioning is a 4-week rep total *//* rev 8: same volume every cycle; range 220-380, default 240 keeps every session above 40 reps */
-    /* rev 10: conditioning counted in sets; per-tool settings (kettlebell on bench day, SkiErg elsewhere) */
-    if((p.rev||0)<10){const o=d.settings.pw||{},n2=DEF().settings.pw;if(o.mode&&o.mode!=='ski'&&o.bell)n2[o.mode].bell=o.bell;if(o.mode==='swing'&&o.uni)n2.swing.uni=true;n2.every=o.every||30;d.settings.pw=n2;d.settings.hiitPeak=DEF().settings.hiitPeak}
-    d.settings.pw={...DEF().settings.pw,...(d.settings.pw||{})};
-    /* snap saved values to the nine slider settings */
-    /* rev 11 (v3): reps-based plan, two sessions per lift; per-lift sliders and the conditioning budget are gone; density blocks are 6 min, so baselines restart */
-    if((p.rev||0)<11){d.settings.load=DEF().settings.load;delete d.settings.peak;delete d.settings.hiitPeak;d.dens={};d.draft={}}
-    /* rev 13 (v3.2): interval sessions 8-20 sets (4-10 min); old settings map notch for notch; snatches alternate weekly instead of one big session every 4th week */
-    if((p.rev||0)<13){const old=[64,77,88,112].indexOf(d.settings.iv);d.settings.iv=old>=0?IV_STEPS[old]:IV_DEF;if(d.settings.pw&&(d.settings.pw.kb||'31')==='31')d.settings.pw.kb='alt'}
-    if((p.rev||0)<17){const i=[300,330,360,400,440].indexOf(d.settings.load);if(i>=0)d.settings.load=LOAD_STEPS[i]}/* v3.7: notches follow the clean & press increase */
-    if(!IV_STEPS.includes(d.settings.iv))d.settings.iv=IV_DEF;
-    /* rev 12 (v3.1): sessions reordered; unsaved drafts belonged to the old days */
-    if((p.rev||0)<12)d.draft={};
-    d.settings.load=LOAD_STEPS.reduce((b,x)=>Math.abs(x-d.settings.load)<Math.abs(b-d.settings.load)?x:b);
-    d.rev=DEF().rev}
-  else{const old=localStorage.getItem(OLDKEY);if(old){const o=JSON.parse(old),os=o.settings||{};
-    d.settings={...d.settings,e1rm:{...d.settings.e1rm,...Object.fromEntries(Object.entries(os.e1rm||{}).map(([l,v])=>[l,os.tmIs90===false?v:Math.round(v*.9)]))},vl:(os.vl&&os.vl!==10)?os.vl:15,bar:os.bar||45};
-    d.logs=(o.logs||[]).map(l=>({...l,v1:true}));d.body=o.body||[];d.dens=o.dens||{}}}}catch(e){}return d}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-st=load();save();
+function fresh(){const s={v:4,s:{tm:{squat:390,bench:250,dl:395},pct:72,bar:45,loc:'home',hw:15,hrest:60,hr:5,hmode:'SkiErg',restMain:150,restAcc:90,prep:10,
+  slots:Object.fromEntries(Object.entries(SLOTS).map(([k,x])=>[k,{sets:x.sets,home:x.home,hotel:x.hotel}]))},prog:{},q:0,deload:0,held:0,log:[],easy:[],draft:null,last:null};
+  try{const o=JSON.parse(localStorage.getItem(V3KEY)||'null');const e=o&&o.settings&&o.settings.e1rm;
+    if(e){s.s.tm={squat:+e.squat||390,bench:+e.bench||250,dl:+e.deadlift||395};if(+o.settings.bar)s.s.bar=+o.settings.bar;s.imported=true}}catch(e){}
+  return s}
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||st.v!==4)st=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
-let view={tab:'today',sess:null,tier:'full'},notices=[];
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
-const weekLogs=()=>st.logs.filter(l=>!l.v1&&l.block===st.wave.block&&l.week===st.wave.week);
-const doneKeys=()=>ORDER.filter(k=>weekLogs().some(l=>l.k===k&&l.counted));
-const curWeek=()=>weeksOf(st.settings)[st.wave.week-1],BL=()=>effLen(st.settings);
-const plan=()=>plan3(st.settings);
+const imp=ex=>EX[ex][2],kind=ex=>EX[ex][3],flg=ex=>EX[ex][4],dual=ex=>flg(ex).includes('d');
+const range=ex=>RNG[kind(ex)];
+const exOf=id=>st.s.slots[id][st.s.loc];
+const prog=ex=>st.prog[ex]||(st.prog[ex]={});
+function snapDown(ex,w){const i=imp(ex);
+  if(i==='bb'||i==='db')return Math.max(0,Math.floor(w/5)*5);
+  if(i==='kb2')return [...PAIRS].reverse().find(b=>b<=w)??PAIRS[0];
+  if(i==='kb1')return [...BELLS].reverse().find(b=>b<=w)??BELLS[0];
+  if(i==='bwl')return [0,...BELLS].reverse().find(b=>b<=w)??0;
+  return null}
+function nextW(ex,w){const i=imp(ex);
+  if(i==='bb')return w+(flg(ex).includes('l')?10:5);
+  if(i==='db')return w+5;
+  if(i==='kb2')return PAIRS.find(b=>b>w)??null;
+  if(i==='kb1'||i==='bwl')return BELLS.find(b=>b>w)??null;
+  return null}
+function startW(ex){const m=TM_MAP[ex];if(m)return snapDown(ex,st.s.tm[m[0]]*m[1]*st.s.pct/100);return ex in DEF_W?DEF_W[ex]:null}
+function curW(ex){if(imp(ex)==='bw')return null;const p=prog(ex);if(p.w==null)p.w=startW(ex);return p.w}
+const wtxt=(ex,w)=>{const i=imp(ex);if(i==='bw')return 'Bodyweight';if(w==null||w==='')return 'Set weight';
+  return i==='kb2'?`2 × ${w} lb`:i==='bwl'?(w?`+${w} lb`:'Bodyweight'):i==='db'?`${w} lb each`:`${w} lb`};
+function plates(load){let per=(load-st.s.bar)/2;if(per<=0)return 'bar only';const out=[];
+  for(const p of [45,35,25,10,5,2.5]){while(per>=p-1e-9){out.push(p);per-=p}}return out.join(' · ')+' / side'}
+const r5=x=>Math.max(st.s.bar,Math.round(x/5)*5);
+/* supersets: never two barbell lifts (curl + skull crusher is one bar, one weight), never two lower-body lifts */
+function pairOK(a,b){if(imp(a)==='bb'&&imp(b)==='bb')return false;if(flg(a).includes('l')&&flg(b).includes('l'))return false;return true}
+const stalled=()=>Object.keys(st.prog).filter(k=>EX[k]&&(st.prog[k].st||0)>=3);
 
-/* ---------- wave progression ---------- */
-function rollWeek(){const w=st.wave,se=st.settings,msgs=[];
-  if(w.week<BL()){w.week++;return msgs}
-  for(const l of Object.keys(st.flags.bump||{})){if(st.flags.bump[l]){const b=bumpLb(l);se.e1rm[l]=Math.round((se.e1rm[l]+b)*10)/10;msgs.push(`${LIFT[l]} max +${b.toFixed(1)} lb (${(bumpPct()*100).toFixed(1)}%), now ${se.e1rm[l]}`)}}
-  if(st.flags.kb){se.kb.heavyMax++;msgs.push(`${se.kb.heavyLabel}: max reps now ${se.kb.heavyMax}`)}
-  if(st.flags.bell)msgs.push('Conditioning: go up a bell this block');
-  st.flags={bump:{},kb:false,bell:false};w.block++;w.week=1;msgs.unshift(`Block ${w.block-1} complete. Volume resets for block ${w.block}.`);
-  return msgs}
+/* ---------- session ---------- */
+const nextIdx=()=>st.q%3;
+function build(ri,tier){const r=ROT[ri],dl=st.deload>0,red=tier==='reduced';
+  const blocks=[];r.b.forEach(b=>{const its=b.map(slot=>{const ex=exOf(slot);let n=+st.s.slots[slot].sets||0;if(dl)n=Math.ceil(n/2);if(red)n=Math.max(1,n-1);
+      return n?{slot,ex,w:curW(ex),sets:n,reps:Array(n).fill(''),reps2:dual(ex)?Array(n).fill(''):null}:null}).filter(Boolean);
+    if(its.length===2&&!pairOK(its[0].ex,its[1].ex)){blocks.push([its[0]]);blocks.push([its[1]])}else if(its.length)blocks.push(its)});
+  const hr=r.hiit&&!red&&+st.s.hr?(dl?Math.ceil(st.s.hr/2):+st.s.hr):0;
+  return {key:`${st.q}-${ri}-${tier}-${st.s.loc}-${dl?1:0}`,ri,tier,warm:[],blocks,hiit:hr?{plan:hr,r:hr,held:false,watts:''}:null}}
+function getDraft(){const d=st.draft;if(d&&d.q===st.q&&d.loc===st.s.loc&&d.dl===(st.deload>0))return d;
+  st.draft={...build(nextIdx(),'full'),q:st.q,loc:st.s.loc,dl:st.deload>0};save();return st.draft}
+function rebuild(ri,tier){st.draft={...build(ri,tier),q:st.q,loc:st.s.loc,dl:st.deload>0};save()}
+function finish(){const d=st.draft,res=[],dl=st.deload>0;
+  d.blocks.flat().forEach(it=>{const reps=it.reps.map(r=>+r||0),reps2=it.reps2?it.reps2.map(r=>+r||0):null;
+    const done=reps.filter(r=>r>0);if(!done.length)return;
+    const w=imp(it.ex)==='bw'?null:(it.w===''||it.w==null?null:+it.w),[,hi]=range(it.ex),p=prog(it.ex);
+    const all=done.concat(reps2?reps2.filter(r=>r>0):[]);
+    const avg=all.reduce((a,c)=>a+c,0)/all.length;let out='hold',nw=w;
+    if(dl)out='deload';
+    else if(all.every(r=>r>=hi)){const x=w==null?null:nextW(it.ex,w);if(x!=null){nw=x;out='up'}else out=imp(it.ex)==='bw'?'harder':'top';p.st=0;p.best=null}
+    else{p.st=(p.bw===w&&p.best!=null&&avg<=p.best)?(p.st||0)+1:0;
+      if(p.st>=6&&w){nw=snapDown(it.ex,w*.9);if(nw>=w)nw=snapDown(it.ex,w-1)??w;out='reset';p.st=0;p.best=null}
+      else{if(p.st>=3)out='stall';p.best=Math.max(avg,p.best??0)}}
+    p.bw=nw;if(imp(it.ex)!=='bw')p.w=nw;
+    res.push({slot:it.slot,ex:it.ex,w,reps,reps2,out,nw})});
+  let hup=false;const h=d.hiit?{plan:d.hiit.plan,r:+d.hiit.r||0,held:!!d.hiit.held,watts:+d.hiit.watts||null,work:+st.s.hw}:null;
+  if(h&&h.r>0&&!dl){if(h.held&&h.r>=h.plan){st.held++;if(st.held>=4&&st.s.hw<30){st.s.hw=Math.min(30,st.s.hw+5);st.held=0;hup=true}}else st.held=0}
+  const rec={d:today(),id:ROT[d.ri].id,tier:d.tier,dl,res,hiit:h,hup};
+  st.log.unshift(rec);st.q=(d.ri+1)%3;if(st.deload>0)st.deload--;st.draft=null;st.last=rec;save()}
 
-/* ---------- prescriptions ---------- */
-/* a session's sets: volume part, then intensity part; each set knows its lift, load % and reps */
-function partSeq(lift,role,tier,seq){let q=seq.slice();
-  if(tier==='reduced'){if(role==='int')q=q.filter(x=>x.l!==90);else if(q.length>3)q=q.slice(0,q.length-1)}
-  if(tier==='minimum'){const a=q.find(x=>x.l===75),b=q.find(x=>x.l!==75);q=[a,b].filter(Boolean)}
-  return q}
-function loadOf(lift,l){const se=st.settings;if(lift==='kb')return l===75?se.kb.modLabel:se.kb.heavyLabel;return r5(se.e1rm[lift]*l/100)}
-function presc(k,tier){const s=S[k],W=curWeek(),Wp=plan()[st.wave.week-1],o={k,s,W,tier,parts:[],items:[]};
-  const lower=l=>l==='squat'||l==='deadlift',roles=tier==='minimum'?['vol']:lower(s.int)?['int','vol']:['vol','int'];
-  for(const role of roles){const lift=s[role],x=Wp.lifts[lift],seq=partSeq(lift,role,tier,role==='vol'?x.vol:x.int),p={lift,role,start:o.items.length,n:seq.length,reps:seq.reduce((t,y)=>t+y.r,0)};
-    seq.forEach(y=>o.items.push({lift,role,l:y.l,r:y.r,load:loadOf(lift,y.l),part:o.parts.length}));o.parts.push(p)}
-  /* add-ons: density, intervals and Zone 2 can each be switched off; the barbell base never changes with them */
-  const ad=addOn();
-  o.dens=tier==='minimum'||!ad.dens?null:[{...s.dens,min:tier==='full'?6:4,lab:'Base'},...(tier==='full'&&ad.densx?[{...s.dx,min:6,lab:'Add-on'}]:[])];
-  o.cond=tier==='minimum'?null:(()=>{const se=st.settings,wn=st.wave.week,z2=ad.z2?{type:'z2',min:tier==='reduced'?15:z2Fill(o)}:null;
-    const wk=ivWeek(se.iv||IV_DEF,W.rank),slot=k==='D'?0:k==='B'?1:-1;
-    if(!ad.iv||slot<0||slot>=wk.length||tier==='reduced')return z2;
-    const mode=slot===0?condTool(se,'B',wn):'ski',t=toolCfg(se,mode),ns=wk[slot];
-    return{type:'pulls',mode,n:ns*t.r,sets:Array(ns).fill(t.r),uni:t.uni,bell:t.bell,every:(se.pw&&se.pw.every)||30,check:wn===BL()&&slot===0?Math.min(INT.check,ns):0}})();
-  return o}
-/* Zone 2 fills the session to about an hour: 60 min minus the estimated barbell and density time, 20 min minimum, in 5-min steps.
-   Light lifting weeks get more Zone 2, heavy weeks less, so the session total stays level. */
-const SESS_MIN=60,Z2_MIN=20,z2Fill=o=>Math.max(Z2_MIN,Math.floor((SESS_MIN-estMin({...o,cond:null}))/5)*5);
-const addOn=()=>({dens:true,densx:true,iv:true,z2:true,...(st.settings.add||{})});
-/* rough session time: warm-ups, one set per interval, density, conditioning */
-function estMin(o){let s=0;for(const p of o.parts){s+=p.lift==='kb'?120:240;const its=o.items.slice(p.start,p.start+p.n),ev=p.role==='vol'?EVERY[p.lift]:INT_EV[p.lift];its.forEach((q,j)=>{if(j<its.length-1)s+=q.l===90?TOP_EV[p.lift]:ev});s+=60}
-  if(o.dens)o.dens.forEach(b=>s+=b.min*60+60);if(o.cond)s+=o.cond.type==='z2'?o.cond.min*60:o.cond.sets.length*o.cond.every+60;return Math.round(s/60)}
-function warmups(lift){if(lift==='kb')return[];const e=st.settings.e1rm[lift];return[[.5,5],[.6,3],[.7,2]].map(([p,r])=>({w:r5(e*p),r}))}
-function plates(load){const bar=st.settings.bar;let per=(load-bar)/2;if(per<=0)return'bar only';const out=[];
-  for(const p of[45,35,25,10,5,2.5]){while(per>=p-1e-9){out.push(p);per-=p}}return out.join(' · ')+' / side'}
-const setsTxt=a=>a.join(', ');
-/* plates line for the timer, plus what changes from the set before (per side) */
-const plateLine=load=>typeof load==='number'?`Plates: ${plates(load)}`:'';
-function plateChange(a,b){if(typeof a!=='number'||typeof b!=='number'||a===b)return typeof b==='number'&&a===b?'same plates':'';const d=(b-a)/2;return`${d>0?'+':'−'}${Math.abs(d)} lb/side`}
+/* ---------- views ---------- */
+let tab='today';
+const OUT={up:['▲ add weight','up'],hold:['● repeat','mut'],top:['● heaviest bell: add reps','mut'],harder:['▲ harder version','up'],stall:['● stalled: repeat','dn'],reset:['▼ reset 10%','dn'],deload:['○ deload, same weight','mut']};
+const repTxt=x=>x.reps2?x.reps.map((r,i)=>`${r}/${x.reps2[i]}`).join(', '):x.reps.join(', ');
+function resTable(res){if(!res.length)return '<p class="mut">No sets logged.</p>';
+  return `<table class="stack"><thead><tr><th>Exercise</th><th>Done</th><th>Next time</th></tr></thead><tbody>${res.map(x=>`<tr><td data-l="Exercise">${esc(EX[x.ex][0])}</td><td data-l="Done">${esc(wtxt(x.ex,x.w))} · ${repTxt(x)}</td><td data-l="Next time"><span class="${OUT[x.out][1]}">${OUT[x.out][0]}</span>${imp(x.ex)!=='bw'&&x.nw!==x.w?` → ${esc(wtxt(x.ex,x.nw))}`:''}</td></tr>`).join('')}</tbody></table>`}
+function rotStrip(cur){return `<div class="rot">${ROT.map((r,i)=>`<div class="${i===cur?'on':''}"><b>${r.id}</b><span>${esc(r.n)}</span></div>`).join('')}</div>`}
+function vToday(){const d=getDraft();let h='';
+  if(st.last){const r=st.last,s=stalled();h+=`<div class="card"><div class="row sp"><h3 style="margin:0">Session ${r.id} saved</h3><button class="btn alt sm" data-act="dismiss">Close</button></div>${resTable(r.res)}
+    ${r.hiit?`<p class="mut" style="margin-top:6px">HIIT ${r.hiit.r} rounds at ${r.hiit.work} s${r.hup?` · <span class="up">▲ ${st.s.hw} s next time</span>`:''}</p>`:''}
+    ${s.length>=2&&!st.deload?`<div class="note">${s.length} lifts have stalled (${s.map(k=>esc(EX[k][0])).join(', ')}). Run a deload: one rotation at half the sets. Turn it on in Plan.</div>`:''}</div>`}
+  h+=rotStrip(d.ri);
+  h+=`<div class="card"><div class="row sp"><h2 style="margin:0">${ROT[d.ri].id} · ${esc(ROT[d.ri].n)}</h2><span class="mut">${st.deload?`Deload · ${st.deload} left`:''}${st.s.loc==='hotel'?' · hotel':''}</span></div>
+  <div class="seg" style="margin-top:10px"><button data-tier="full" aria-pressed="${d.tier==='full'}">Full</button><button data-tier="reduced" aria-pressed="${d.tier==='reduced'}">Reduced</button></div>
+  <p class="mut" style="margin-top:8px">Stop every set with 2–3 reps left. Reduced: one fewer set per lift, no finisher.</p>
+  <div class="blk"><span class="lab">WARM-UP · ABOUT 5 MIN</span>${WARM.map((x,i)=>`<label class="chk"><input type="checkbox" data-wu="${i}" ${d.warm[i]?'checked':''}> ${esc(x)}</label>`).join('')}</div>`;
+  d.blocks.forEach((b,bi)=>{const L=String.fromCharCode(65+bi).toLowerCase(),rest=b.some(i=>kind(i.ex)==='main')?st.s.restMain:st.s.restAcc;
+    h+=`<div class="blk"><div class="row sp"><span class="lab">${b.length>1?'SUPERSET':'STRAIGHT SETS'}</span><button class="btn alt sm" data-rest="${rest}">Rest ${Math.floor(rest/60)}:${String(rest%60).padStart(2,'0')}</button></div>`;
+    b.forEach((it,k)=>{const [lo,hi]=range(it.ex),u=flg(it.ex).includes('u')?' per side':'',ix=`${bi}.${k}`,w=+it.w;
+      h+=`<div class="ex"><b>${b.length>1?(k+1)+' · ':''}${esc(EX[it.ex][0])}</b> <span class="rng">${it.sets} × ${lo}–${hi}${u}</span></div>`;
+      if(imp(it.ex)==='bb'&&kind(it.ex)==='main'&&w>st.s.bar)h+=`<div class="ramp">Ramp: 8 × ${r5(w*.5)} · 5 × ${r5(w*.75)}</div>`;
+      if(imp(it.ex)!=='bw')h+=`<div class="wt"><label>${imp(it.ex)==='bwl'?'Added load lb':imp(it.ex)==='kb2'?'Each bell lb':imp(it.ex)==='db'?'Each dumbbell lb':'Weight lb'}<input inputmode="decimal" data-w="${ix}" value="${esc(it.w??'')}"></label><span class="pl">${imp(it.ex)==='bb'&&w?esc(plates(w)):(['kb2','kb1'].includes(imp(it.ex))&&w&&nextW(it.ex,w)==null?'heaviest bell':'')}</span></div>`;
+      const cell=(arr,key,lab)=>arr.map((r,j)=>`<label>${lab}${j+1}<input inputmode="numeric" data-r="${ix}:${key}:${j}" value="${esc(r)}" class="${r!==''&&r>=hi?'hit':''}" aria-label="${esc(EX[it.ex][0])} ${lab}${j+1} reps"></label>`).join('');
+      h+=it.reps2?`<div class="sets">${cell(it.reps,'a','Curl ')}</div><div class="sets">${cell(it.reps2,'b','Skull ')}</div>`:`<div class="sets">${cell(it.reps,'a','Set ')}</div>`});
+    h+='</div>'});
+  if(d.hiit)h+=`<div class="blk"><div class="row sp"><span class="lab">FINISHER · ${esc(st.s.hmode.toUpperCase())}</span><button class="btn hot sm" data-act="hiit">Start ${d.hiit.plan} rounds</button></div>
+    <p class="mut" style="margin-top:6px">${st.s.hw} s hard / ${st.s.hrest} s easy. Hold within 10% of round 1's watts; stop if you can't.</p>
+    <div class="g2"><label>Rounds done<input inputmode="numeric" data-h="r" value="${esc(d.hiit.r)}"></label><label>Avg watts (optional)<input inputmode="numeric" data-h="watts" value="${esc(d.hiit.watts)}"></label></div>
+    <label class="chk"><input type="checkbox" data-h="held" ${d.hiit.held?'checked':''}> Every round held at least 90% of round 1</label></div>`;
+  h+=`<div class="row" style="margin-top:14px"><button class="btn" data-act="finish">Finish session</button></div><p class="mut" id="fmsg" style="margin-top:8px"></p></div>
+  <div class="card"><h3>Not lifting today?</h3><p class="mut">Log an easy day. The rotation waits for you either way.</p><div class="g2"><label>Minutes<input inputmode="numeric" id="ezm" value="30"></label><label>What<select id="ezw"><option>Zone 2</option><option>Walk or ruck</option><option>Mobility</option></select></label></div>
+  <button class="btn alt sm" data-act="easy" style="margin-top:10px">Log easy day</button></div>`;
+  return h}
+function vPlan(){const ni=nextIdx(),s=stalled();
+  let h=rotStrip(ni)+`<div class="card"><h2>The rotation</h2><p class="mut">Do the next session whenever you train. Missed days just pause it. At 6 days a week each lift comes up twice: 4 working sets a week at 2 sets per session.</p>`;
+  ROT.forEach((r,i)=>{h+=`<div class="blk"><h3>${r.id} · ${esc(r.n)}${i===ni?' <span class="mut">(next)</span>':''}</h3><table class="stack"><thead><tr><th>Exercise</th><th>Sets</th><th>Weight</th></tr></thead><tbody>`;
+    r.b.flat().forEach(slot=>{const ex=exOf(slot),n=+st.s.slots[slot].sets||0;if(!n)return;const [lo,hi]=range(ex);
+      h+=`<tr><td data-l="Exercise">${esc(EX[ex][0])}</td><td data-l="Sets">${n} × ${lo}–${hi}${flg(ex).includes('u')?' per side':''}</td><td data-l="Weight">${esc(wtxt(ex,curW(ex)))}</td></tr>`});
+    if(r.hiit&&+st.s.hr)h+=`<tr><td data-l="Exercise">${esc(st.s.hmode)} finisher</td><td data-l="Sets">${st.s.hr} rounds</td><td data-l="Weight">${st.s.hw} s / ${st.s.hrest} s</td></tr>`;
+    h+='</tbody></table></div>'});
+  h+=`</div><div class="card"><h3>Deload</h3><p class="mut">One rotation (3 sessions) at half the sets and finisher rounds, same weights. Use it when two or more lifts stall or you feel beat up.</p>
+  ${s.length?`<p class="warn">Stalled: ${s.map(k=>esc(EX[k][0])).join(', ')}</p>`:''}
+  <button class="btn ${st.deload?'hot':'alt'} sm" data-act="deload">${st.deload?`Deload on (${st.deload} left) — turn off`:'Start a deload'}</button></div>
+  <div class="card"><h3>Rules</h3><p class="mut">Main lifts 6–10 reps, accessories 8–12, get-ups 1–3 per side. When every set reaches the top of the range, the next time that lift comes up it gets the smallest jump: 5 lb upper, 10 lb lower, or the next bell. Three sessions of a lift with no rep gain marks it stalled; six drops it 10%. The finisher's work interval goes up 5 s (to 30) after four finishers in a row where every round held (about one week at 6 sessions).</p></div>`;
+  return h}
+function vLog(){let h=`<div class="card"><h2>Log</h2><p class="mut">${st.log.length} sessions · ${st.easy.length} easy days</p></div>`;
+  const all=[...st.log.map(x=>({t:0,x})),...st.easy.map(x=>({t:1,x}))].sort((a,b)=>(b.x.d>a.x.d?1:b.x.d<a.x.d?-1:0)).slice(0,60);
+  if(!all.length)h+=`<div class="card"><p class="mut">Finished sessions appear here.</p></div>`;
+  all.forEach(({t,x})=>{h+=t?`<div class="card"><div class="row sp"><h3 style="margin:0">Easy day</h3><span class="mut">${esc(x.d)}</span></div><p class="mut" style="margin:4px 0 0">${esc(x.w)} · ${x.m} min</p></div>`
+    :`<div class="card"><div class="row sp"><h3 style="margin:0">${x.id}${x.tier==='reduced'?' · reduced':''}${x.dl?' · deload':''}</h3><span class="mut">${esc(x.d)}</span></div>${resTable(x.res)}${x.hiit?`<p class="mut" style="margin-top:6px">Finisher ${x.hiit.r} rounds at ${x.hiit.work} s${x.hiit.watts?` · ${x.hiit.watts} W`:''}</p>`:''}</div>`});
+  return h}
+function vSetup(){const s=st.s,opt=(slot,cur)=>Object.keys(EX).filter(k=>EX[k][1]===slot).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(EX[k][0])}</option>`).join('');
+  return `<div class="card"><h2>Setup</h2>${s.imported?'<p class="mut">Your maxes and bar weight came over from Tide v3.</p>':''}<h3>Where are you training?</h3><div class="seg"><button data-loc="home" aria-pressed="${s.loc==='home'}">Home</button><button data-loc="hotel" aria-pressed="${s.loc==='hotel'}">Hotel</button></div>
+  <p class="mut" style="margin-top:6px">Hotel swaps each slot to its hotel exercise; each exercise keeps its own weights.</p></div>
+  <div class="card"><h3>Exercises and sets</h3>${ROT.map(r=>`<div class="blk"><span class="lab">SESSION ${r.id}</span><div class="scroll"><table class="stack"><thead><tr><th>Slot</th><th>Sets</th><th>Home</th><th>Hotel</th></tr></thead><tbody>
+  ${r.b.flat().map(id=>{const c=s.slots[id];return `<tr><td data-l="Slot"><b>${SLOTS[id].n}</b></td><td data-l="Sets"><input inputmode="numeric" id="ss_${id}" value="${c.sets}"></td><td data-l="Home"><select id="sh_${id}">${opt(id,c.home)}</select></td><td data-l="Hotel"><select id="so_${id}">${opt(id,c.hotel)}</select></td></tr>`}).join('')}</tbody></table></div></div>`).join('')}
+  <p class="mut" style="margin-top:8px">Set a slot to 0 to drop it. If a swap puts two barbell or two lower-body lifts together, they run as straight sets instead of a superset.</p></div>
+  <div class="card"><h3>Starting weights</h3><p class="mut">Barbell lifts start at this percent of your max, rounded down to 5 lb. Zercher and front squat use 85% of the squat max, the RDL 70% of the deadlift, the overhead press 65% of the bench.</p>
+  <div class="g2"><label>Squat max<input inputmode="decimal" id="tm_squat" value="${s.tm.squat}"></label><label>Bench max<input inputmode="decimal" id="tm_bench" value="${s.tm.bench}"></label><label>Deadlift max<input inputmode="decimal" id="tm_dl" value="${s.tm.dl}"></label><label>Start %<input inputmode="decimal" id="pct" value="${s.pct}"></label><label>Bar weight lb<input inputmode="decimal" id="bar" value="${s.bar}"></label></div>
+  <button class="btn alt sm" data-act="restart" style="margin-top:10px">Reset barbell weights to these maxes</button></div>
+  <div class="card"><h3>Finisher, rest and timer</h3><div class="g2">
+  <label>Finisher rounds (A and B)<input inputmode="numeric" id="hr" value="${s.hr}"></label><label>Machine<input id="hmode" value="${esc(s.hmode)}"></label>
+  <label>Work seconds (15–30)<input inputmode="numeric" id="hw" value="${s.hw}"></label><label>Easy seconds<input inputmode="numeric" id="hrest" value="${s.hrest}"></label>
+  <label>Rest, main lifts (s)<input inputmode="numeric" id="restMain" value="${s.restMain}"></label><label>Rest, accessories (s)<input inputmode="numeric" id="restAcc" value="${s.restAcc}"></label>
+  <label>Finisher prep countdown (s)<input inputmode="numeric" id="prep" value="${s.prep}"></label></div>
+  <button class="btn" data-act="saveset" style="margin-top:12px">Save setup</button></div>
+  <div class="card"><h3>Backup</h3><p class="mut">Copy your data to keep it safe, or paste a backup to restore it. Your Tide v3 data is still stored on this device, untouched.</p><textarea id="bk" aria-label="Backup text"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-act="exp">Copy backup</button><button class="btn alt sm" data-act="imp">Restore pasted backup</button><button class="btn alt sm" data-act="resetask">Erase everything</button></div><div id="rsx"></div>
+  <p class="mut" style="margin-top:10px">Tide ${VER}</p></div>`}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
+  $('sub').textContent=`Next: ${ROT[nextIdx()].id}${st.deload?' · deload':''}`;
+  $('app').innerHTML=tab==='today'?vToday():tab==='plan'?vPlan():tab==='log'?vLog():vSetup()}
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)};
 
 /* ---------- timer ---------- */
 let T=null,tick=null,ac=null,wl=null;
-function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.3,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}
-  try{navigator.vibrate&&navigator.vibrate(d>.2?250:60)}catch(e){}}
-const PH={
-  emom:c=>c.sets.map((p,i)=>({s:c.every||30,label:`Set ${i+1} of ${c.sets.length}: ${p} ${PMODE[c.mode].unit}${c.uni?(i%2?' right':' left'):''}`})),
-  count:(min,l)=>[{s:Math.round(min*60),label:l}]
-};
-function startTimer(title,phases,cnt){stopTimer(true);
-  /* prep: a short get-in-position countdown before the first set (Setup > Timer prep; 0 = off) */
-  const prep=st.settings.prep??10;if(prep>0)phases=[{s:prep,label:'Get in position',sub:phases[0].sub||'',prep:true,first:phases[0].label},...phases];
-  T={title,phases,i:0,end:Date.now()+phases[0].s*1000,paused:null,last:null,cnt:cnt||null};beep(1046,.3);$('tbar').classList.remove('mini');$('tmin').textContent='Shrink';drawCnt();
-  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{})}catch(e){}
-  $('tbar').hidden=false;$('tpause').textContent='Pause';tick=setInterval(step,200);step()}
-function step(){if(!T||T.paused!=null)return;let rem=Math.ceil((T.end-Date.now())/1000);
-  if(rem<=0){T.i++;if(T.i>=T.phases.length){beep(660,.7);$('tlab').textContent='Done';$('ttime').textContent='0:00';clearInterval(tick);tick=null;setTimeout(()=>{if(T&&T.i>=T.phases.length)stopTimer()},4000);return}
-    T.end+=T.phases[T.i].s*1000;rem=Math.ceil((T.end-Date.now())/1000);beep(T.phases[T.i].rest?523:1046,.3)}
-  else if(rem<=3&&rem!==T.last)beep(740,.08);
-  T.last=rem;const ph=T.phases[T.i],nx=T.phases[T.i+1],ref=ph.prep?T.phases[T.i+1]:ph;$('tttl').textContent=T.title;
-  /* colour by load: 75% / doubles green, 85% / heavy amber, 90% red; plates cyan; plate changes amber (add) or cyan (take off) */
-  $('tlab').innerHTML=(ph.prep?'<span class="tprep">Get in position</span><br>':'')+lvHtml(ref);$('tsub').innerHTML=ref&&ref.sub?`<span class="tpl">${esc(ref.sub)}</span>`:'';$('ttime').textContent=mmss(Math.max(rem,0));
-  $('tfoot').innerHTML=ph.prep?'':fillHtml(ph);$('tnext').innerHTML=nx&&!ph.prep?`<span class="tnl">Next</span> ${lvHtml(nx)}${nx.sub?`<br><span class="tpl">${esc(nx.sub.replace('Plates: ',''))}</span>${nx.chg?` <span class="${nx.chg[0]==='+'?'tadd':nx.chg[0]==='−'?'trem':'tsame'}">${esc(nx.chg)}</span>`:''}`:''}`:''}
-const fillHtml=p=>p&&p.fill?`<span class="tfl">Between sets</span> ${esc(p.fill)}`:'';
-const lvHtml=p=>{if(!p)return'';const m=String(p.label).match(/^([^·]+)·(.*)$/),c=p.lv===90?'t90':p.lv===85?'t85':p.lv===75?'t75':'';const nb=s=>esc(s).replace(/ (lb|of|@)/g,'\u00a0$1').replace(/(@) /g,'$1\u00a0');return m&&c?`<span class="tlv ${c}">${esc(m[1].trim())}</span> ${nb(m[2].trim())}`:esc(p.label)}
-function stopTimer(){if(T&&T.cnt)T.cnt.done&&T.cnt.done(T.cnt);clearInterval(tick);tick=null;T=null;$('tbar').hidden=true;$('tcnt').innerHTML='';try{wl&&wl.release()}catch(e){}wl=null}
-$('tpause').onclick=()=>{if(!T)return;if(T.paused==null){T.paused=T.end-Date.now();$('tpause').textContent='Resume'}else{T.end=Date.now()+T.paused;T.paused=null;$('tpause').textContent='Pause';step()}};
-$('tstop').onclick=()=>stopTimer();
-$('tmin').onclick=()=>{const m=$('tbar').classList.toggle('mini');$('tmin').textContent=m?'Enlarge':'Shrink'};
-/* round counter: reps per round for each exercise (saved per block), one big tap per completed round */
-function drawCnt(){const c=T&&T.cnt;if(!c){$('tcnt').innerHTML='';return}
-  c.log=c.log||[];const tot=c.items.map((x,i)=>c.log.reduce((s,l)=>s+l[i],0));c.tot=tot;
-  $('tcnt').innerHTML=`<div class="cnt">${c.items.map((x,i)=>`<div class="ex"><span>${esc(x.name)}<br><small>${tot[i]} ${esc(x.unit||'reps')}</small></span><button class="st" data-cd="${i}" aria-label="Fewer per round">−</button><b class="rv">${x.r}</b><button class="st" data-cu="${i}" aria-label="More per round">+</button></div>`).join('')}
-  <div class="sum">Rounds <b>${c.rounds}</b>${c.target?` of ${c.target}`:''}</div>
-  <div class="row2"><button class="undo" data-cundo>Undo</button><button class="add" data-cadd>+ Round</button></div></div>`;
-  c.sync&&c.sync(c)}
-$('tcnt').addEventListener('click',e=>{const c=T&&T.cnt;if(!c)return;const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.cadd!=null){c.log=c.log||[];c.log.push(c.items.map(x=>x.r));c.rounds++;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}
-  else if(b.dataset.cundo!=null){if(c.rounds){c.rounds--;(c.log||[]).pop()}}
-  else if(b.dataset.cu!=null){c.items[+b.dataset.cu].r++}
-  else if(b.dataset.cd!=null){const x=c.items[+b.dataset.cd];x.r=Math.max(1,x.r-1)}
-  if(c.key){st.cnt=st.cnt||{};st.cnt[c.key]=c.items.map(x=>x.r);save()}
-  drawCnt()});
-/* write counter totals into a session field, as if typed */
-function setField(id,val){const el=$(id);if(!el)return;el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}))}
-
-/* ---------- views ---------- */
-function header(){const w=st.wave,W=curWeek();$('wk').textContent=`Block ${w.block} · Week ${w.week} of ${BL()} · ${W.cycle}${goalOf(st.settings)==='steady'?'':' · Test-prep'}`;
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===view.tab&&!view.sess?'page':'false'))}
-
-function tideStrip(){const L=BL(),ws=weeksOf(st.settings);
-  const bars=ws.map(W=>`<i class="${W.w<st.wave.week?'done':W.w===st.wave.week?'now':''}" style="height:${Math.round(W.frac*100)}%" title="Week ${W.w}: ${pct(W.frac)} of peak volume"></i>`).join('');
-  const labs=CYC.slice(0,L/4).map((c,i)=>`<div><b>${c.name}</b><br>weeks ${i*4+1}–${i*4+4}</div>`).join('');
-  return`<div class="wave" style="grid-template-columns:repeat(${L},minmax(0,1fr))" role="img" aria-label="Volume of each week in the block; this week is highlighted">${bars}</div>
-  <div class="wlab" style="grid-template-columns:repeat(${L/4},minmax(0,1fr))">${labs}</div>`}
-
-function sessLine(k){const o=presc(k,'full'),c=o.cond;return o.parts.map(p=>`${SHORT[p.lift]} ${p.role==='vol'?'volume':'intensity'} ${p.reps}`).join(' · ')+(o.dens?' · density'+(o.dens.length>1?' ×2':''):'')+(c?c.type==='z2'?' · Zone 2':c.mode==='ski'?' · SkiErg':' · intervals':'')+` · ~${estMin(o)} min`}
-/* next session: first not done this week */
-function nextUp(){const dk=doneKeys();return ORDER.find(k=>!dk.includes(k))||null}
-function vToday(){const nx=nextUp(),dk=doneKeys(),W=curWeek(),tp=tops3(W,st.wave.week===BL());
-  const list=ORDER.map((k,i)=>{const done=dk.includes(k);
-    return`<button class="sess ${k===nx?'next':''}" data-open="${k}"><span class="d">${i+1}</span><span class="n"><b>${sName(k)}</b><span class="mut">${sessLine(k)}</span></span>${done?`<span class="tag done">Done</span>`:k===nx?'<span class="tag">Next up</span>':''}</button>`}).join('');
-  const left=4-dk.length;
-  return`${notices.map(n=>`<div class="note">${esc(n)}</div>`).join('')}
-  <div class="card"><h2>Week ${st.wave.week}: ${W.cycle}</h2><p class="mut" style="margin:0">Volume ${pct(W.frac)} of the block's peak · each lift twice: a volume session and an intensity session · barbell sets at 75% and 85%${tp.length?` · 90%: ${tp.length} ${tp[0]===2?'double':'single'}${tp.length>1?'s':''} on intensity days`:''} · kettlebell: ${esc(st.settings.kb.modLabel)} and the ${esc(st.settings.kb.heavyLabel)}</p>${tideStrip()}</div>
-  ${list}
-  <p class="mut">Days 1–2 are the heavy days, 3–4 the volume days. Best: a rest day before day 1 (two if you can) and one between days 2 and 3. Any order still works; if a heavy day comes soon after a lower-body volume day, the session flags it.</p>
-  <div class="card"><div class="row sp"><span class="mut">${left} session${left===1?'':'s'} left in this week. The wave advances when all four are done, however many days that takes.</span>
-  <button class="btn alt sm" id="adv">Skip to next week</button></div></div>`}
-
-/* short-gap check: heavy lower-body intensity within 2 days of lower-body volume or kettlebell intervals */
-const dayN=s=>Math.round(new Date(s+'T12:00').getTime()/864e5);
-function gapNote(k){const s=S[k];if(s.int!=='deadlift'&&s.int!=='squat')return'';const today=dayN(iso(new Date()));
-  const hit=st.logs.slice().reverse().find(l=>today-dayN(l.date)<=2&&((l.sets||[]).some(x=>x.role==='vol'&&(x.lift==='squat'||x.lift==='deadlift')&&x.reps)||(l.cond&&l.cond.done&&(l.cond.mode==='swing'||l.cond.mode==='snatch'))));
-  if(!hit)return'';const g=today-dayN(hit.date),lift=s.int==='deadlift'?'deadlift':'squat';
-  return`<div class="note">Short gap: your last lower-body volume or kettlebell session was ${g===0?'today':g===1?'yesterday':'2 days ago'}. Do your first 75% ${lift} set; if it feels slow or heavy, switch to Reduced (drops the 90% work and the intervals, keeps everything else).</div>`}
-function vSession(k){
-  const o=presc(k,view.tier),s=o.s,d=st.draft[k]||{},v=(id,def='')=>esc(d[id]??def),W=o.W;
-  const tiers=[['full','Full'],['reduced','Reduced'],['minimum','Minimum']].map(([t,l])=>`<button aria-pressed="${view.tier===t}" data-tier="${t}">${l}</button>`).join('');
-  let h=`<button class="btn alt sm" id="back">← Week</button>
-  <h2 style="margin-top:12px">${sName(k)}</h2><p class="mut">Block ${st.wave.block} · Week ${st.wave.week} · ${W.cycle}</p>
-  ${gapNote(k)}<div class="card"><h3>Readiness</h3><div class="seg">${tiers}</div>
-  <p class="mut" style="margin-top:8px">${view.tier==='full'?'Everything as written.':view.tier==='reduced'?'One fewer volume set, no 90% work, a shorter base density block and no add-on, easy Zone 2 instead of intervals. Still counts toward the wave.':'Volume lift only: one 75% set and one heavy set at RPE 7 or less, then stop. Counts if you do it.'}</p></div>`;
-  o.parts.forEach((p,pi)=>{const kb=p.lift==='kb',lab=p.role==='vol'?'Volume':'Intensity',every=p.role==='vol'?EVERY[p.lift]:INT_EV[p.lift];
-    const rows=o.items.slice(p.start,p.start+p.n).map((q,j)=>{const i=p.start+j,hv=q.l!==75,lx=STOP[q.lift]==='vbt'&&q.l===75?'Fastest rep m/s':'RPE';
-      return`<div class="set ${hv?'hv':''}" data-set="${i}" data-part="${pi}"><span class="k">${q.l===90?'90%':hv?(kb?'Heavy':'85%'):(kb?'Doubles':'75%')}<br><small>${q.r}${kb&&hv?'/arm':''} @ ${kb?esc(q.load):q.load+' lb'}</small></span><label>Reps<input inputmode="numeric" id="s${i}r" value="${v('s'+i+'r')}"></label><label>${lx}<input inputmode="decimal" id="s${i}x" value="${v('s'+i+'x')}"></label></div>`}).join('');
-    const wu=warmups(p.lift).map(x=>`<span>${x.w} × ${x.r}</span>`).join('');
-    const rule=STOP[p.lift]==='vbt'?`Stop the 75% sets after any whose fastest rep is more than ${st.settings.vl}% slower than this lift's first 75% set; stop the heavy sets after any above RPE 8.`:'Stop this lift after any set above RPE 8.';
-    h+=`<div class="card"><h3>${pi+1} · ${SHORT[p.lift]} · ${lab} <span class="mut">${p.reps} reps</span></h3>
-    ${wu?`<p class="mut" style="margin-bottom:0">Warm-up</p><div class="warm">${wu}</div>`:kb?`<p class="mut">Warm-up: a few easy cleans and presses with lighter bells.</p>`:''}
-    <p class="mut">${kb?`${esc(st.settings.kb.modLabel)} doubles alternate with ${esc(st.settings.kb.heavyLabel)} sets (each arm), one set every ${mmss(every)}.`:`One set every ${mmss(every)}${p.role==='int'?`, ${mmss(TOP_EV[p.lift])} after a 90% set`:''}; loads alternate set to set.${kb?'':' Plates for 75%: '+plates(loadOf(p.lift,75))+'.'}`} ${p.role==='vol'&&addOn().dens?esc(s.pair)+'. ':''}${rule}</p>
-    <div class="row" style="margin-bottom:8px"><button class="btn sm" data-timer="sets" data-part="${pi}">Start set timer</button></div>
-    ${rows}<div id="setMsg${pi}"></div></div>`});
-  if(o.dens)o.dens.forEach((b,bi)=>{const ds=st.dens[b.key]||{},tgt=ds.base?Math.ceil(ds.base*1.2):null,names=b.ex.map(x=>x[0]);
-    h+=`<div class="card"><h3>${o.parts.length+1+bi} · Density ${b.lab.toLowerCase()}, ${b.min} min</h3><p><b>${names.map(esc).join(' + ')}</b>, alternating; ${b.ex.length>2?'one round = one set of each':'sets of about 5'}, 2–3 reps short of failure.${b.note?' '+esc(b.note):''}</p>
-    <p class="mut">${b.min<6?'Short block: logged, not compared.':tgt?`Baseline ${ds.base} total · last ${ds.last??'—'}. Reach ${tgt} and progress next time (more load, a harder version, or a longer hold).${ds.last>=tgt?' <b class="ok">You hit it: progress today and tick the box.</b>':''}`:'Your first full 6-minute block sets the baseline.'}</p>
-    <div class="row" style="margin-bottom:8px"><button class="btn sm" data-timer="dens" data-di="${bi}">Start ${b.min}-min block</button></div>
-    <div class="g${b.ex.length>2?3:2} dg">${b.ex.map((x,xi)=>`<label>${esc(x[0])}<input inputmode="numeric" id="dens${bi}_${xi}" placeholder="${x[1]}" value="${v('dens'+bi+'_'+xi)}"></label>`).join('')}</div>
-    <label class="chk"><input type="checkbox" id="densReset${bi}" ${d['densReset'+bi]?'checked':''}> Progressed today (this block becomes the baseline)</label></div>`});
-  if(o.cond){const c=o.cond,n=o.parts.length+(o.dens?o.dens.length:0)+1;
-    const pm=c.type==='pulls'?PMODE[c.mode]:null,ski=!pm||c.mode==='ski',bell=c.bell;
-    h+=`<div class="card"><h3>${n} · ${pm?(ski?'SkiErg intervals':pm.name+(bell?` (${esc(bell)})`:'')):'Zone 2'}</h3>${pm?`<div class="big">${c.sets.length} sets · ${mmss(c.sets.length*(c.every||30))}</div><p>${c.sets[0]} ${pm.unit}${c.uni?' per set, alternating left and right':' per set'} (${c.n} total), one set every ${c.every||30} s. Intervals: crisp and powerful, not all-out. Talk test: start the next set only if you could say a full sentence; if not, skip one set and continue. ${ski?`Stop if peak watts drop below ${Math.round(INT.stop*100)}% of today's best.`:'Stop if the sets lose their snap.'}</p>`:`<div class="big">${c.min} min easy</div><p>Conversational pace: SkiErg, ruck or brisk walk.</p>`}
-    <div class="row"><button class="btn sm" data-timer="cond">Start timer</button><label class="chk" style="margin:0"><input type="checkbox" id="condDone" ${d.condDone?'checked':''}> Done</label></div>
-    ${pm&&c.check?`<div class="note">Block check: make the first ${c.check} sets today the check, same sets and pace, talk test throughout. ${ski?`Log their average watts.${lastCheck()}`:'If the talk test held easily, go up a bell for next block.'}</div>${ski?`<label>Check: average watts over the first ${c.check} sets<input inputmode="numeric" id="condChk" value="${v('condChk')}"></label>`:`<label class="chk"><input type="checkbox" id="condChkOk" ${d.condChkOk?'checked':''}> Talk test held easily for all ${c.check} sets: go up a bell</label>`}`:''}
-    ${pm?`<div class="g2" style="margin-top:8px">${ski?`<label>Best peak watts<input inputmode="numeric" id="condW" value="${v('condW')}"></label>`:''}<label>Sets done (if not all)<input inputmode="numeric" id="condStop" value="${v('condStop')}"></label></div><p class="mut" style="margin:6px 0 0">${ski?`${lastWatts(k)}Passing the talk test at higher watts is your progress.`:'Progress is passing the talk test with a heavier bell.'}</p>`:''}</div>`}
-  h+=`<div class="card"><label>Notes<textarea id="notes">${v('notes')}</textarea></label></div>
-  <button class="btn hot" id="saveS" style="width:100%">Save session</button>`;
-  return h}
-function collect(){const d={};document.querySelectorAll('#app input,#app textarea').forEach(e=>{if(!e.id)return;d[e.id]=e.type==='checkbox'?e.checked:e.value});return d}
-
-function liveFeedback(){const k=view.sess;if(!k)return;const o=presc(k,view.tier),d=collect();
-  o.parts.forEach((p,pi)=>{const m=[],its=o.items.slice(p.start,p.start+p.n);let stop=-1;
-    const f75=its.findIndex(q=>q.l===75),v1=f75>=0?+d['s'+(p.start+f75)+'x']:0,vbt=STOP[p.lift]==='vbt';
-    its.forEach((q,j)=>{if(stop>=0)return;const x=+d['s'+(p.start+j)+'x'];if(!x)return;
-      if(vbt&&q.l===75){if(j!==f75&&v1&&x<v1*(1-st.settings.vl/100))stop=j}else if(x>8)stop=j});
-    document.querySelectorAll(`.set[data-part="${pi}"]`).forEach(r=>r.classList.toggle('off',stop>=0&&+r.dataset.set>p.start+stop));
-    if(vbt&&v1)m.push(`<p class="mut" style="margin-top:8px">Velocity cutoff: ${(v1*(1-st.settings.vl/100)).toFixed(2)} m/s</p>`);
-    if(stop>=0)m.push(`<div class="note">Set ${stop+1} hit the stop rule. The rest of this lift's sets are done.</div>`);
-    const el=$('setMsg'+pi);if(el)el.innerHTML=m.join('')})}
-function saveSession(){
-  const k=view.sess,s=S[k],o=presc(k,view.tier),d=collect(),W=o.W,se=st.settings;
-  const sets=o.items.map((q,i)=>({lift:q.lift,role:q.role,l:q.l,k:q.l===75?'mod':'heavy',load:q.load,plan:q.r,reps:+d['s'+i+'r']||0,x:+d['s'+i+'x']||0}));
-  const log={id:Date.now(),date:iso(new Date()),k,block:st.wave.block,week:st.wave.week,tier:view.tier,sets,notes:d.notes||''};
-  let counted=view.tier!=='minimum'||sets.some(x=>x.k==='heavy'&&x.reps>0);
-  /* last week of the block: a heavy (85/90%) set at RPE 8 or easier raises that barbell lift's max; every heavy bell set at RPE 7 or easier raises its max reps */
-  if(st.wave.week===BL())for(const p of o.parts){const hv=sets.slice(p.start,p.start+p.n).filter(x=>x.l!==75&&x.reps>0);
-    if(p.lift!=='kb'&&hv.some(x=>x.x&&x.x<=8))st.flags.bump[p.lift]=true;
-    if(p.lift==='kb'&&view.tier==='full'&&hv.length&&hv.length===sets.slice(p.start,p.start+p.n).filter(x=>x.l!==75).length&&hv.every(x=>x.reps>=x.plan&&x.x&&x.x<=7))st.flags.kb=true}
-  if(o.dens)log.dens=o.dens.map((b,bi)=>{const r=b.ex.map((_,xi)=>+d['dens'+bi+'_'+xi]||0),tot=r.reduce((x,y)=>x+y,0);
-    if(tot&&b.min===6){const ds=st.dens[b.key]||{};if(d['densReset'+bi]||!ds.base)ds.base=tot;ds.last=tot;st.dens[b.key]=ds}
-    return{key:b.key,names:b.ex.map(x=>x[0]),r,tot,min:b.min}});
-  if(o.cond)log.cond={...o.cond,done:!!d.condDone,watts:+d.condW||null,stop:+d.condStop||null,chk:+d.condChk||null,chkOk:!!d.condChkOk};
-  if(o.cond&&o.cond.check&&d.condChkOk)st.flags.bell=true;
-  log.counted=counted;st.logs.push(log);delete st.draft[k];
-  if(doneKeys().length===ORDER.length){const was=st.wave.week,m=rollWeek();notices=[`Week ${was} complete. Now Week ${st.wave.week}.${m.length?' '+m.join(' · '):''}`]}
-  save();view.sess=null;view.tab='today';toast(counted?'Saved. Counts toward this week.':'Saved, but not counted toward the wave.');render()}
-
-const seqTxt=(lift,seq)=>seq.map(x=>x.l===90?`<b class="t90">${x.r}</b>`:x.l===85?`<u>${x.r}</u>`:x.r).join(' ');
-function condTxt(k){const ad=addOn(),z=ad.z2?'Zone 2 to fill about an hour (20 min minimum)':'';
-  if(k==='D')return ad.iv?' → kettlebell intervals':z?' → '+z:'';
-  if(k==='B'){const t=ad.iv?(z?z+' (SkiErg intervals in a split week)':'SkiErg intervals in a split week'):z;return t?' → '+t:''}
-  return z?' → '+z:''}
-function vPlan(){const se=st.settings,P=plan(),L=BL(),ad=addOn(),steady=goalOf(se)==='steady';
-  const tbl=id=>{const kb=id==='kb';const rows=P.map(W=>{const x=W.lifts[id],sum=s=>s.reduce((t,y)=>t+y.r,0);
-      return`<tr class="${W.w===st.wave.week?'cur':''}${W.pos===3&&W.w<L?' cend':''}"><td>${W.w}</td><td style="text-align:left">${seqTxt(id,x.vol)} <span class="mut">= ${sum(x.vol)}</span></td><td style="text-align:left">${seqTxt(id,x.int)} <span class="mut">= ${sum(x.int)}</span></td></tr>`}).join('');
-    return`<div class="card"><div class="row sp"><h3>${LIFT[id]}</h3><span class="mut">${kb?`${esc(se.kb.modLabel)} · heavy ${esc(se.kb.heavyLabel)}`:`Max ${Math.round(se.e1rm[id])} · 75% ${loadOf(id,75)} · 85% ${loadOf(id,85)} · 90% ${loadOf(id,90)}`}</span></div>
-    <div class="scroll"><table class="pt"><tr><th>Wk</th><th style="text-align:left">Volume day</th><th style="text-align:left">Intensity day</th></tr>${rows}</table></div>
-    <p class="mut" style="margin:8px 0 0">Reps per set, in order: plain ${kb?'double-bell sets':'75%'}, underlined ${kb?'heavy-bell sets (each arm)':'85%'}${kb?'':', red 90%'}; after = is the session total. ${L===4?'':`Weeks 1–4 Intro, 5–8 Load${L===12?', 9–12 Peak':''}.`}</p></div>`};
-  const iv=P.map(W=>{const t=condTool(se,'B',W.w),wk=ivWeek(se.iv||IV_DEF,W.rank);return`<tr class="${W.w===st.wave.week?'cur':''}"><td>${W.w}</td><td>${W.cycle}</td><td>${wk.map((n,i)=>`${n} ${i?'SkiErg':t==='snatch'?'snatch':'swing'}`).join(' + ')}</td><td>${wk.map(n=>mmss(n*((se.pw&&se.pw.every)||30))).join(' + ')}</td></tr>`}).join('');
-  const days=ORDER.map((k,i)=>`<tr><td>${i+1}</td><td style="text-align:left;white-space:normal">${isLower(S[k].int)?`${SHORT[S[k].int]} intensity + ${SHORT[S[k].vol]} volume`:`${SHORT[S[k].vol]} volume + ${SHORT[S[k].int]} intensity`} ${ad.dens?` → ${S[k].dens.ex.map(x=>x[0]).join(' + ')}${ad.densx?`; ${S[k].dx.ex.map(x=>x[0]).join(' + ')}`:''}`:''}${condTxt(k)}</td></tr>`).join('');
-  return`<h2>The plan</h2><p class="mut">${steady?'Steady: one 4-week wave (weeks ranked 1, 3, 2, 4 by load), repeated with no growth. Volume comes from the volume setting; the max check comes every 4 weeks, in the wave\'s heaviest week.':`Test-prep, ${L} weeks: ${L===4?'one wave (3, 4, 2, 1), ending on two lighter weeks':L===8?'Intro (2, 4, 1, 3), then Load at +20% tapering 4, 3, 2, 1':'Intro (1, 2, 4, 3), Load at +20% (1, 2, 4, 3), Peak at +44% (3, 4, 2, 1)'}. The block ends lighter, with the 90% test in the last week.`} No wave rises more than three weeks in a row.</p>
-  <div class="card"><h3>Week: four sessions, any days</h3><table>${days}</table>
-  <p class="mut" style="margin:8px 0 0">Volume is set by one number: ${se.load} main-lift working reps (75%+) per Intro month. Lower body splits squat 55% / deadlift 45%; pressing splits clean &amp; press 59% / bench 41% (clean &amp; press is 20% above squat, the other lifts match their v3.6 volume). Each lift's week is 56% volume session, 44% intensity session. Weekly totals change 20%+ week to week with the wave; each week is 20%+ above the same week of the last cycle. Every session leads with a 75% set, 90% work comes after an 85% set, and no two sets in a row use the same load. Across the block about 69% of barbell reps are at 75%, 26% at 85% and 4–5% at 90%; nothing goes above 90%.</p></div>
-  ${['deadlift','squat','bench','kb'].map(tbl).join('')}
-  ${ad.iv?`  <div class="card"><h3>Conditioning</h3><p class="mut">Kettlebell intervals on day 4, plus SkiErg intervals on day 2 in a split week; every other day is easy Zone 2 (20 min: SkiErg, ruck or brisk walk). Intervals: ${toolCfg(se,'swing').r} swings${toolCfg(se,'swing').uni?' (one side)':''} or ${toolCfg(se,'snatch').r} snatches per side per set, one set every ${(se.pw&&se.pw.every)||30} s at a talk-test pace. ${se.iv} interval sets per 4 weeks, split 35/28/22/15% and mirrored to the lifting (the lightest lifting week gets the most). Sessions are 8–20 sets (4–10 min at 30 s); a bigger week splits into two: the larger, kettlebell, on day 4; the smaller, SkiErg (${toolCfg(se,'ski').r} pulls per set), on day 2, so no hinge-heavy intervals come the day before a heavy deadlift or squat session. Hard : easy days per 4 weeks: ${[0,1,2,3].reduce((t,i)=>t+ivWeek(se.iv,i+1).length,0)} : ${16-[0,1,2,3].reduce((t,i)=>t+ivWeek(se.iv,i+1).length,0)}. ${{'31':'Swings, with snatches in each cycle\'s lightest lifting week',alt:'Swings and snatches alternate weekly',swing:'Swings only',snatch:'Snatches only'}[(se.pw&&se.pw.kb)||'alt']}.</p><div class="scroll"><table><tr><th>Wk</th><th>Cycle</th><th>Intervals</th><th>Time</th></tr>${iv}</table></div></div>`:''}
-  ${!ad.iv&&ad.z2?`<div class="card"><h3>Conditioning</h3><p class="mut" style="margin:0">Zone 2 after every session, filling it to about an hour (20 minutes minimum): lighter lifting weeks get more Zone 2: SkiErg, ruck or brisk walk. Intervals are switched off in Setup.</p></div>`:''}
-  <div class="card"><h3>Progression</h3><p>End of the ${steady?'4-week wave':'block'}: any 85% or 90% set in the last week at RPE 8 or easier raises that lift's max by ${(bumpPct()*100).toFixed(1)}% (0.2% per week of the ${steady?'wave':'block'}; e.g. squat ${Math.round(se.e1rm.squat)} → +${bumpLb('squat').toFixed(1)} lb). The max is kept exact and loads round to 5 lb, so small increases add up. Volume then resets.</p><p>Kettlebells: if every ${esc(se.kb.heavyLabel)} set in the last week was done at RPE 7 or easier, its max reps goes up by one.</p><p style="margin:0">Density: when a full 6-minute total reaches 120% of its baseline, add load. Between blocks, move the volume setting one notch: up if lifts got easier or faster and you sleep well; down if sleep suffers or bar speed drops.</p></div>`}
-function lastCheck(){const l=st.logs.slice().reverse().find(l=>!l.v1&&l.cond&&l.cond.chk);return l?` Last check: ${l.cond.chk} W.`:''}
-function lastWatts(k){const l=st.logs.slice().reverse().find(l=>!l.v1&&l.k===k&&l.cond&&l.cond.watts);return l?`Last time: best ${l.cond.watts} W${l.cond.stop?`, stopped after set ${l.cond.stop}`:''}. `:''}
-function logDetail(l){if(l.v1){let det='';
-    if(l.top)det=`${l.top.reps} × ${l.top.load} @ ${l.top.rpe||'?'} · ${l.bo.length} back-off${l.bo.length===1?'':'s'}`;
-    if(l.kb)det=`${esc(l.kb.label)} · ${l.kb.reps}/min · ${l.kb.min} min`;return det}
-  let parts;if(l.sets.length&&l.sets[0].lift){const by={};l.sets.forEach(x=>{if(x.reps)(by[x.lift]=by[x.lift]||[]).push(x)});
-    parts=Object.entries(by).map(([lift,xs])=>`${SHORT[lift]} ${xs.reduce((t,x)=>t+x.reps,0)} reps`).join(' · ')||'no sets logged'}
-  else{const m=l.sets.filter(x=>x.k==='mod'&&x.reps),h=l.sets.filter(x=>x.k==='heavy'&&x.reps);parts=`${m.length?m.map(x=>x.reps).join(', '):'no moderate sets'}${h.length?` · heavy ${h.map(x=>x.reps).join(', ')}`:''}`}
-  return`${parts}${l.dens?` · density ${Array.isArray(l.dens)?l.dens.map(x=>x.tot).join(' + '):l.dens.a+l.dens.b}`:''}${l.cond&&l.cond.type==='pulls'?` · ${l.cond.n} ${(PMODE[l.cond.mode]||PMODE.ski).unit}`:''}`}
-function vLog(){
-  const body=st.body.slice(-8).reverse().map(b=>`<tr><td>${esc(b.date)}</td><td>${b.weight||'—'}</td><td>${b.waist||'—'}</td></tr>`).join('');
-  const ws=st.body.filter(b=>b.weight).slice(-7),avg=ws.length?(ws.reduce((a,b)=>a+b.weight,0)/ws.length).toFixed(1):null;
-  const OLDN={A:'Deadlift',B:'Bench press',C:'Squat',D:'Kettlebell clean & press'};
-  const logs=st.logs.slice().reverse().slice(0,40).map(l=>{const nm=l.sets&&l.sets[0]&&l.sets[0].lift?[...new Set(l.sets.map(x=>x.lift))].map(x=>SHORT[x]).join(' + '):OLDN[l.k];
-    return`<tr><td style="white-space:normal">${esc(l.date)}<br><span class="mut">${l.v1?`v1 · C${l.cycle} W${l.week}`:`B${l.block} W${l.week}`} · ${l.tier}${l.counted?'':' · not counted'}</span></td><td style="text-align:left;white-space:normal"><b>${nm}</b><br><span class="mut">${logDetail(l)}</span></td><td><button class="btn alt sm" data-del="${l.id}">Delete</button></td></tr>`}).join('');
-  return`<h2>Log</h2><div class="card"><h3>Body</h3><div class="g3"><label>Weight lb<input inputmode="decimal" id="bw"></label><label>Waist in<input inputmode="decimal" id="bwaist"></label><label>&nbsp;<button class="btn" id="addBody" style="width:100%">Add</button></label></div>
-  ${avg?`<p style="margin-top:10px">7-entry weight average: <b>${avg} lb</b></p>`:'<p class="mut" style="margin-top:10px">Weigh in daily or a few times a week; the average matters, not single days. Measure waist at the navel every two weeks.</p>'}
-  ${body?`<div class="scroll"><table><tr><th>Date</th><th>Weight</th><th>Waist</th></tr>${body}</table></div>`:''}</div>
-  <div class="card"><h3>Sessions</h3>${logs?`<div class="scroll"><table>${logs}</table></div>`:'<p class="mut">No sessions yet.</p>'}</div>`}
-
-/* Hold-to-adjust sliders: nine settings in Low / Medium / High zones. The track ignores touches until held still ~0.4 s, so scrolling past can't move it. */
-const ZONES9=['Low −','Low','Low +','Medium −','Medium','Medium +','High −','High','High +'],ZONES5=['Lower','Low','Base','High','Higher'];
-const IVZ=['4 hard days','5 hard days','6 hard days','7 hard days'];
-const sVals=k=>k==='load'?LOAD_STEPS:k==='iv'?IV_STEPS:stepVals(k),zLab=(k,i)=>k==='iv'?IVZ[i]+' / 4 wk':(sVals(k).length===5?ZONES5:ZONES9)[i];
-const fmtV=(k,v)=>k==='load'||k==='iv'||k==='hiit'?String(v):(+v).toFixed(2);
-const slider=(k,label,val)=>{const vals=sVals(k),N=vals.length-1;let i=vals.findIndex(v=>Math.abs(v-val)<1e-9);if(i<0)i=vals.reduce((b,v,j)=>Math.abs(v-val)<Math.abs(vals[b]-val)?j:b,0);
-  return`<div class="sl" tabindex="0" role="slider" aria-label="${label}" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${i}" data-sl="${k}" data-i="${i}"><span class="slh">${label}<span><b data-out>${fmtV(k,vals[i])}</b> <small class="mut" data-zone>${zLab(k,i)}</small></span></span>
-  <div class="slt"><div class="slf" style="width:${i/N*100}%"></div>${vals.map((_,j)=>`<i style="left:${j/N*100}%"></i>`).join('')}<div class="slk" style="left:${i/N*100}%"></div></div>
-  <span class="sll"><small>${fmtV(k,vals[0])}</small><small class="slhint">Hold to adjust</small><small>${fmtV(k,vals[N])}</small></span></div>`};
-function vSetup(){const se=st.settings,tm=l=>+(+se.e1rm[l]).toFixed(1),k=se.kb;
-  return`<h2>Setup</h2>
-  <div class="card"><h3>Maxes</h3><div class="g3">${['squat','bench','deadlift'].map(l=>`<label>${LIFT[l]}<input inputmode="decimal" data-tm="${l}" value="${tm(l)}"></label>`).join('')}</div>
-</div>
-  <div class="card"><h3>Add-ons</h3><p class="mut" style="margin-top:0">The barbell sessions are the base. Switch these on or off to fit the block's goal; the change applies from the next session, and the barbell plan doesn't change.</p>
-  ${[['dens','Density','The light work between volume sets (ring rows, pull-aparts, get-ups, pull-ups) and a 6-min resilience superset: neck and band walks, split squats and carries, crawling and side planks, Pallof press and dead bugs'],['densx','Density add-on','A second 6-min superset for extra muscle: pull-ups and knee raises, ring rows and fallouts, face pulls and roll-ups, and a barbell curl / upright row / skull crusher tri-set. Needs Density on.'],['iv','Intervals','Kettlebell on day 4, SkiErg on day 2 in split weeks, 4–10 min'],['z2','Zone 2','Easy, on the days without intervals: fills the session to about an hour, 20 min minimum']].map(([k2,l,d])=>`<label class="addon"><input type="checkbox" data-add="${k2}" ${addOn()[k2]?'checked':''} ${k2==='densx'&&!addOn().dens?'disabled':''}><span><b>${l}</b><small class="mut">${d}</small></span></label>`).join('')}
-  <p class="mut" style="margin-bottom:0">Ideas: fat loss, density + Zone 2; building muscle, density, add-on + Zone 2; peaking strength, density + Zone 2; fitness, density, intervals + Zone 2. Density (the resilience work) and Zone 2 are a good long-term minimum.</p></div>
-  <div class="card"><h3>Block</h3><div class="g2"><label>Goal<select id="goal"><option value="test" ${goalOf(se)==='test'?'selected':''}>Test-prep</option><option value="steady" ${goalOf(se)==='steady'?'selected':''}>Steady</option></select></label>
-  <label>Block length<select id="blen" ${goalOf(se)==='steady'?'disabled':''}>${[4,8,12].map(n=>`<option value="${n}" ${se.blockLen===n?'selected':''}>${n} weeks</option>`).join('')}</select></label></div>
-  <p class="mut" style="margin:8px 0 0"><b>Test-prep</b> (bus bench): you have a test date. Volume grows each cycle (+20%, +44%), then tapers so you test fresh; pick the length that ends on the test. <b>Steady</b> (park bench): show up, no test coming. One 4-week wave repeats with no growth; find your volume with the volume setting and the max is checked every 4 weeks. Good for a calorie deficit, busy stretches or when recovery is the limit.</p>
-  <p class="mut" style="margin:10px 0 4px">Volume</p>${slider('load','Main-lift reps per Intro month',se.load)}
-  <p class="mut" style="margin-top:6px">Volume sets everything: at ${se.load}, ${goalOf(se)==='steady'?'a 4-week Steady wave':`a ${se.blockLen}-week Test-prep block`} is about ${plan3(se).reduce((t,W)=>t+Object.values(W.lifts).reduce((u,x)=>u+x.T,0),0)} working reps across the four lifts. Hold the slider still for a moment, then slide. Move one notch between ${goalOf(se)==='steady'?'waves':'blocks'}: up if lifts got easier or faster and sleep is good; down if sleep suffers, the first 75% rep is slow, or bar speed drops off early.</p></div>
-  ${(()=>{const p=se.pw,sw=toolCfg(se,'swing'),sn=toolCfg(se,'snatch');return`<div class="card"><h3>Intervals${addOn().iv?'':' <span class="mut">(off)</span>'}</h3><div class="g2">
-    <label>Kettlebell<select id="pwkb">${[['alt','Alternate weekly'],['31','Swings; snatches in light weeks'],['swing','Swings only'],['snatch','Snatches only']].map(([v2,l])=>`<option value="${v2}" ${(p.kb||'alt')===v2?'selected':''}>${l}</option>`).join('')}</select></label>
-    <label>Set every<select id="pwe">${[[30,'30 s · default'],[45,'45 s'],[60,'60 s · double bells']].map(([s2,l])=>`<option value="${s2}" ${(p.every||30)===s2?'selected':''}>${l}</option>`).join('')}</select></label></div>
-    <div class="g2" style="margin-top:8px">
-    <label>Swings per set<input inputmode="numeric" data-pwr="swing" value="${sw.r}"></label>
-    <label>SkiErg pulls per set<input inputmode="numeric" data-pwr="ski" value="${toolCfg(se,'ski').r}"></label>
-    <label>Snatches/side per set<input inputmode="numeric" data-pwr="snatch" value="${sn.r}"></label>
-    <label>Swing style<select id="pwsu"><option value="0" ${sw.uni?'':'selected'}>2-hand</option><option value="1" ${sw.uni?'selected':''}>1-arm</option></select></label>
-    <label>Swing bell<input data-pwb="swing" value="${esc(sw.bell)}" placeholder="32 kg"></label>
-    <label>Snatch bell<input data-pwb="snatch" value="${esc(sn.bell)}" placeholder="24 kg"></label></div>
-    <p class="mut" style="margin:10px 0 4px">Interval sets per 4 weeks</p>${slider('iv','Interval volume',se.iv)}
-    <p class="mut" style="margin:8px 0 0">Each week gets 35/28/22/15% of this, most in the lightest lifting week. Sessions are 8–20 sets (4–10 min at 30 s; longer if you set 45 or 60 s); a bigger week splits: kettlebell on day 4, SkiErg on day 2 (the smaller session). 50: one interval day every week (3:1). 59: one week with a second day. 74: two weeks. 94: three weeks. Other days are Zone 2, 20 minutes.</p></div>`})()}
-  <div class="card"><h3>Kettlebells</h3><div class="g2"><label>Main bells<input id="kbml" value="${esc(k.modLabel)}"></label><label>Max reps with them<input inputmode="numeric" id="kbmm" value="${k.modMax}"></label>
-  <label>Heavy bell<input id="kbhl" value="${esc(k.heavyLabel)}"></label><label>Max reps per arm<input inputmode="numeric" id="kbhm" value="${k.heavyMax}"></label></div></div>
-  <div class="card"><h3>Velocity stop, bar and timer</h3><div class="g2"><label>Velocity stop %<input inputmode="decimal" id="vl" value="${se.vl}"></label><label>Bar weight lb<input inputmode="decimal" id="barw" value="${se.bar}"></label><label>Timer prep<select id="prep">${[0,5,10,15,20].map(s2=>`<option value="${s2}" ${(se.prep??10)===s2?'selected':''}>${s2?s2+' s':'Off'}</option>`).join('')}</select></label></div><p class="mut" style="margin:8px 0 0">Timer prep is a countdown after you press Start, to get in position before the first set.</p></div>
-  <div class="card"><h3>Position</h3><div class="g2"><label>Block<input inputmode="numeric" id="blk" value="${st.wave.block}"></label><label>Week<select id="wsel">${Array.from({length:BL()},(_,i)=>`<option ${st.wave.week===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div></div>
-  <div class="card"><h3>Backup</h3><p class="mut">Copy your data to keep it safe, or paste a backup to restore it.</p><textarea id="bk"></textarea>
-  <div class="row" style="margin-top:8px"><button class="btn sm" id="exp">Copy backup</button><button class="btn alt sm" id="imp">Restore pasted backup</button><button class="btn alt sm" id="reset">Reset everything</button></div></div>
-  <p class="mut" style="text-align:center">Tide v${VERSION}</p>`}
-
-function render(){header();const a=$('app');
-  a.innerHTML=view.sess?vSession(view.sess):view.tab==='plan'?vPlan():view.tab==='log'?vLog():view.tab==='setup'?vSetup():vToday();
-  if(view.sess)liveFeedback()}
+function beep(f=880,d=.18){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function startTimer(phases){stopTimer();T={phases,i:0,end:Date.now()+phases[0].s*1000};$('tbar').hidden=false;beep(660);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>wl=x,()=>{})}catch(e){}
+  const step=()=>{if(!T)return;let rem=Math.ceil((T.end-Date.now())/1000);
+    if(rem<=0){T.i++;if(T.i>=T.phases.length){beep(660,.7);stopTimer();toast('Done');return}T.end=Date.now()+T.phases[T.i].s*1000;rem=T.phases[T.i].s;beep(T.phases[T.i].work?990:520,.3)}
+    else if(rem<=3)beep(740,.08);
+    const p=T.phases[T.i];$('tlab').textContent=p.label;$('ttime').textContent=`${Math.floor(rem/60)}:${String(rem%60).padStart(2,'0')}`;$('tbar').classList.toggle('work',!!p.work)};
+  step();tick=setInterval(step,1000)}
+function stopTimer(){clearInterval(tick);tick=null;T=null;$('tbar').hidden=true;try{wl&&wl.release()}catch(e){}wl=null}
+$('tstop').onclick=stopTimer;
 
 /* ---------- events ---------- */
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;view.tab=b.dataset.tab;view.sess=null;notices=[];render();scrollTo(0,0)};
-let armed=null;
-function twoTap(btn,fn){if(armed===btn){armed=null;fn();return}armed=btn;const t=btn.textContent;btn.textContent='Tap again to confirm';setTimeout(()=>{if(armed===btn){armed=null;btn.textContent=t}},3000)}
-$('app').addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.open){view.sess=t.dataset.open;view.tier='full';render();scrollTo(0,0);return}
-  if(t.id==='back'){view.sess=null;render();return}
-  if(t.dataset.tier){if(view.sess){st.draft[view.sess]=collect();save()}view.tier=t.dataset.tier;render();return}
-  if(t.id==='adv'){twoTap(t,()=>{const m=rollWeek();save();notices=['Moved to the next week. '+m.join(' · ')];render()});return}
-  if(t.id==='saveS'){saveSession();return}
-  if(t.dataset.timer){const o=presc(view.sess,view.tier),s=o.s,x=t.dataset.timer;
-    if(x==='sets'){const p=o.parts[+t.dataset.part],its=o.items.slice(p.start,p.start+p.n),ev=p.role==='vol'?EVERY[p.lift]:INT_EV[p.lift],kb=p.lift==='kb';
-      startTimer(`${SHORT[p.lift].replace('&amp;','&')} ${p.role==='vol'?'volume':'intensity'}`,its.map((q,i)=>({s:q.l===90?TOP_EV[p.lift]:ev,lv:q.l,label:`${q.l===90?'90%':kb?(q.l===85?'Heavy':'Doubles'):q.l+'%'} · set ${i+1} of ${its.length}: ${q.r}${kb&&q.l!==75?'/arm':''} @ ${kb?q.load:q.load+' lb'}`,sub:kb?'':plateLine(q.load),chg:kb||!i?'':plateChange(its[i-1].load,q.load),fill:p.role==='vol'&&addOn().dens&&i<its.length-1-(s.fillSkip||0)?s.fill:''})))}
-    if(x==='dens'){const bi=+t.dataset.di,b=o.dens[bi],key='dens'+b.key,sv=(st.cnt||{})[key]||b.ex.map(e=>e[2]);
-      startTimer(`Density ${b.lab.toLowerCase()}`,PH.count(b.min,b.ex.map(e=>e[0]).join(' + ')),{key,rounds:0,items:b.ex.map((e,xi)=>({name:e[0],r:sv[xi]??e[2],unit:e[1]==='reps'?undefined:e[1]})),
-        sync:c=>{if(c.rounds)b.ex.forEach((_,xi)=>setField('dens'+bi+'_'+xi,c.tot[xi]))}})}
-    if(x==='cond'){const c=o.cond,pm=c.type==='pulls'?PMODE[c.mode]:null;
-      startTimer(pm?(c.mode==='ski'?'SkiErg intervals':pm.name):'Zone 2',pm?PH.emom(c):PH.count(c.min,'Easy pace'),pm?{rounds:0,target:c.sets.length,items:[{name:`${pm.unit[0].toUpperCase()+pm.unit.slice(1)} per set`,r:c.sets[0],unit:pm.unit}],
-        sync:k2=>{if(k2.rounds)setField('condStop',k2.rounds)},done:k2=>{if(k2.rounds>=k2.target){setField('condStop','');const el=$('condDone');if(el&&!el.checked){el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}))}}}}:null)}
-    return}
-  if(t.dataset.del){twoTap(t,()=>{st.logs=st.logs.filter(l=>String(l.id)!==t.dataset.del);save();render()});return}
-  if(t.id==='addBody'){const w=+$('bw').value||0,wa=+$('bwaist').value||0;if(!w&&!wa){toast('Enter a weight or waist');return}st.body.push({date:iso(new Date()),weight:w||null,waist:wa||null});save();render();return}
-  if(t.id==='exp'){const s=JSON.stringify(st);$('bk').value=s;try{navigator.clipboard.writeText(s).then(()=>toast('Backup copied'),()=>toast('Select the text and copy it'))}catch(err){toast('Select the text and copy it')}return}
-  if(t.id==='imp'){try{const p=JSON.parse($('bk').value);if(!p.settings||!p.wave||p.wave.block==null)throw 0;st={...DEF(),...p};save();toast('Backup restored');render()}catch(err){toast('That backup could not be read')}return}
-  if(t.id==='reset'){twoTap(t,()=>{st=DEF();save();toast('Reset');render()});return}
-});
-$('app').addEventListener('input',e=>{const t=e.target;if(view.sess){st.draft[view.sess]=collect();save();liveFeedback()}});
-$('app').addEventListener('change',e=>{const t=e.target,se=st.settings,n=+t.value;if(view.sess)return;
-  if(t.dataset.add){se.add={...addOn(),[t.dataset.add]:t.checked};save();toast(`${{dens:'Density',densx:'Density add-on',iv:'Intervals',z2:'Zone 2'}[t.dataset.add]} ${t.checked?'on':'off'}`);render();return}
-  else if(t.dataset.tm){if(n>0)se.e1rm[t.dataset.tm]=n}
-  else if(t.id==='blen'){se.blockLen=n;if(st.wave.week>BL())st.wave.week=BL()}
-  else if(t.id==='goal'){se.goal=t.value==='steady'?'steady':'test';if(st.wave.week>BL())st.wave.week=BL()}
-  else if(t.id==='pwkb'){se.pw.kb=t.value}
-  else if(t.id==='pwe'){se.pw.every=n}
-  else if(t.id==='pwsu'){se.pw.swing={...(se.pw.swing||{}),uni:t.value==='1'}}
-  else if(t.dataset.pwr){const m=t.dataset.pwr;if(n>=2&&n<=20)se.pw[m]={...(se.pw[m]||{}),r:Math.round(n)};else{toast('Reps per set must be 2–20');render();return}}
-  else if(t.dataset.pwb){const m=t.dataset.pwb;se.pw[m]={...(se.pw[m]||{}),bell:t.value.trim()}}
-  else if(t.id==='kbml'){if(t.value.trim())se.kb.modLabel=t.value.trim();const m=t.value.match(/(\d+)\s*lb/);if(m)se.kb.modLoad=+m[1]}
-  else if(t.id==='kbhl'){if(t.value.trim())se.kb.heavyLabel=t.value.trim();const m=t.value.match(/(\d+)\s*lb/);if(m)se.kb.heavyLoad=+m[1]}
-  else if(t.id==='kbmm'){if(n>=3&&n<=30)se.kb.modMax=Math.round(n)}
-  else if(t.id==='kbhm'){if(n>=2&&n<=15)se.kb.heavyMax=Math.round(n)}
-  else if(t.id==='vl'){if(n>0&&n<50)se.vl=n}
-  else if(t.id==='barw'){if(n>0)se.bar=n}
-  else if(t.id==='prep'){se.prep=n}
-  else if(t.id==='blk'){const v=parseInt(t.value);if(v>0)st.wave.block=v}
-  else if(t.id==='wsel')st.wave.week=n;
-  else return;
-  save();render();toast('Saved')});
-
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();window.scrollTo(0,0)}};
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const itemAt=ix=>{const [b,k]=ix.split('.').map(Number);return st.draft.blocks[b][k]};
+$('app').addEventListener('input',e=>{const t=e.target,d=st.draft;if(!d)return;
+  if(t.dataset.r){const [ix,key,j]=t.dataset.r.split(':'),it=itemAt(ix),v=parseInt(t.value,10),arr=key==='b'?it.reps2:it.reps;arr[+j]=isFinite(v)?v:'';
+    t.classList.toggle('hit',isFinite(v)&&v>=range(it.ex)[1]);save()}
+  else if(t.dataset.w){const it=itemAt(t.dataset.w),v=parseFloat(t.value);it.w=isFinite(v)?v:'';save()}
+  else if(t.dataset.h&&t.dataset.h!=='held'){d.hiit[t.dataset.h]=t.value;save()}});
+$('app').addEventListener('change',e=>{const t=e.target,d=st.draft;if(!d)return;
+  if(t.dataset.h==='held'){d.hiit.held=t.checked;save()}
+  if(t.dataset.wu){d.warm[+t.dataset.wu]=t.checked;save()}
+  if(t.dataset.w)render()});
+$('app').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.act;
+  if(t.dataset.rest)startTimer([{s:+t.dataset.rest,label:'Rest'}]);
+  else if(t.dataset.tier){rebuild(st.draft.ri,t.dataset.tier);render()}
+  else if(t.dataset.loc){st.s.loc=t.dataset.loc;st.draft=null;save();render()}
+  else if(a==='hiit'){const d=st.draft,n=d.hiit.plan,ph=+st.s.prep?[{s:+st.s.prep,label:'Get set'}]:[];
+    for(let i=1;i<=n;i++){ph.push({s:+st.s.hw,label:`Round ${i} of ${n} · hard`,work:1});if(i<n)ph.push({s:+st.s.hrest,label:`Round ${i} of ${n} · easy`})}startTimer(ph)}
+  else if(a==='finish'){const d=st.draft,its=d.blocks.flat(),any=its.some(i=>i.reps.some(r=>r>0))||(d.hiit&&+d.hiit.r>0);
+    if(!any){$('fmsg').innerHTML='<span class="warn">Log at least one set first.</span>';return}
+    const miss=its.find(i=>i.reps.some(r=>r>0)&&imp(i.ex)!=='bw'&&(i.w===''||i.w==null));if(miss){$('fmsg').innerHTML=`<span class="warn">Enter a weight for ${esc(EX[miss.ex][0])}.</span>`;return}
+    stopTimer();finish();render();window.scrollTo(0,0)}
+  else if(a==='dismiss'){st.last=null;save();render()}
+  else if(a==='easy'){st.easy.unshift({d:today(),m:Math.max(1,Math.round(num('ezm'))),w:$('ezw').value});save();toast('Easy day logged');render()}
+  else if(a==='deload'){st.deload=st.deload?0:3;st.draft=null;save();render()}
+  else if(a==='saveset'){const s=st.s;Object.keys(SLOTS).forEach(id=>{s.slots[id]={sets:Math.max(0,Math.round(num('ss_'+id))),home:$('sh_'+id).value,hotel:$('so_'+id).value}});
+    s.tm={squat:num('tm_squat'),bench:num('tm_bench'),dl:num('tm_dl')};s.pct=num('pct')||72;s.bar=num('bar')||45;
+    s.hr=Math.max(0,Math.round(num('hr')));s.hmode=$('hmode').value.trim()||'SkiErg';s.hw=Math.min(30,Math.max(15,Math.round(num('hw'))));s.hrest=Math.max(10,Math.round(num('hrest')));
+    s.restMain=Math.max(15,Math.round(num('restMain')));s.restAcc=Math.max(15,Math.round(num('restAcc')));s.prep=Math.max(0,Math.round(num('prep')));st.draft=null;save();render();toast('Setup saved')}
+  else if(a==='restart'){Object.keys(TM_MAP).forEach(k=>{st.prog[k]={}});st.draft=null;save();toast('Barbell weights reset');render()}
+  else if(a==='exp'){const s=JSON.stringify(st);$('bk').value=s;try{navigator.clipboard.writeText(s).then(()=>toast('Backup copied'),()=>toast('Select the text and copy it'))}catch(err){toast('Select the text and copy it')}}
+  else if(a==='imp'){try{const x=JSON.parse($('bk').value);if(x&&x.v===4&&x.s&&x.prog){st=x;save();render();toast('Backup restored')}else toast('That is not a Tide v4 backup')}catch(err){toast('That is not a Tide v4 backup')}}
+  else if(a==='resetask'){$('rsx').innerHTML='<div class="row" style="margin-top:8px"><span class="warn">Erase all Tide v4 data?</span><button class="btn hot sm" data-act="resetyes">Erase</button></div>'}
+  else if(a==='resetyes'){st=fresh();save();tab='today';render()}});
+window.TIDE={get st(){return st},set st(v){st=v},fresh,build,getDraft,finish,ROT};
 render();
-if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
-
-/* slider gestures */
-(()=>{let g=null;const set=(el,i)=>{const k=el.dataset.sl,vals=sVals(k),N=vals.length-1;el.dataset.i=i;el.querySelector('[data-out]').textContent=fmtV(k,vals[i]);el.querySelector('[data-zone]').textContent=zLab(k,i);
-    el.querySelector('.slf').style.width=i/N*100+'%';el.querySelector('.slk').style.left=i/N*100+'%'};
-  const commit=el=>{const k=el.dataset.sl,v=sVals(k)[+el.dataset.i],se=st.settings;if(k==='load')se.load=v;if(k==='iv')se.iv=v;save();toast(k==='iv'?`Intervals set to ${v} sets per 4 weeks`:`Volume set to ${v} reps per Intro month`);render()};
-  const end=()=>{if(!g)return;clearTimeout(g.t);if(g.live){g.el.classList.remove('live');if(+g.el.dataset.i!==g.i0)commit(g.el)}g=null};
-  $('app').addEventListener('pointerdown',e=>{const el=e.target.closest('.sl');if(!el)return;
-    g={el,x0:e.clientX,y0:e.clientY,i0:+el.dataset.i,live:false,id:e.pointerId,w:el.querySelector('.slt').getBoundingClientRect().width};
-    g.t=setTimeout(()=>{if(!g)return;g.live=true;el.classList.add('live');try{el.setPointerCapture(g.id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},400)});
-  $('app').addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;
-    if(!g.live){if(Math.hypot(dx,dy)>8){clearTimeout(g.t);g=null}return}
-    e.preventDefault();const N=sVals(g.el.dataset.sl).length-1,i=Math.max(0,Math.min(N,g.i0+Math.round(dx/(g.w/N))));if(i!==+g.el.dataset.i)set(g.el,i)});
-  ['pointerup','pointercancel'].forEach(t=>$('app').addEventListener(t,e=>{if(g&&e.pointerId===g.id)end()}));
-  $('app').addEventListener('contextmenu',e=>{if(e.target.closest('.sl'))e.preventDefault()});
-  $('app').addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.sl');if(!el||!['ArrowLeft','ArrowRight'].includes(e.key))return;
-    const i=Math.max(0,Math.min(sVals(el.dataset.sl).length-1,+el.dataset.i+(e.key==='ArrowRight'?1:-1)));if(i!==+el.dataset.i){set(el,i);commit(el)}e.preventDefault()});
-})();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
 </body>
