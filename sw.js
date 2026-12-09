@@ -1,5 +1,5 @@
 // Tide service worker — bump VERSION on every release so clients pick up the new files.
-const VERSION = 'tide-v5.0.0';
+const VERSION = 'tide-v5.1.0';
 const ASSETS = [
   './',
   './index.html',

@@ -73,12 +73,20 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;b
 #tbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--hdr);color:#fff;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom))}
 #tbar .tw{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center}
 #ttime{font-size:34px;font-weight:700;line-height:1}#tlab{font-size:14px;opacity:.9}#tbar.work #ttime{color:var(--hot)}
+#gbar{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--hdr);color:#fff;padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0004}
+#gbar .gw{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+#gbar .gl{font-size:14px;opacity:.9;grid-column:1/-1}#gbar .gb{font-size:34px;font-weight:700;line-height:1.05}#gbar.rest .gb{color:#bfe6e1}#gbar.work .gb{color:var(--hot)}
+#gbar .ga{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}#gbar .ga .btn{flex:1;min-width:110px}#gbar input{max-width:120px;margin:0;font-size:22px;text-align:center}
+body.guided{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+.rungs button{border:0;background:var(--sea2);color:var(--ink);border-radius:8px;padding:6px 12px;font:700 17px system-ui,sans-serif;min-height:40px;cursor:pointer}
+.rungs button.p{background:var(--hot);color:#2a0f07}.rungs button.ok{background:var(--sea);color:var(--bink)}.rungs button.ok::after{content:" ✓";font-size:13px}
 </style>
 <div id="tbar" hidden><div class="tw"><div id="tlab"></div><div id="ttime">0:00</div><button class="btn alt sm" id="tstop">Stop</button></div></div>
+<div id="gbar" hidden aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <script>
 {
-const KEY='tide.v5',VER='5.0.0';
+const KEY='tide.v5',VER='5.1.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -98,9 +106,9 @@ const TRAVEL={hotel:{n:'Hotel',s:{lower:'db_ss',press:'db_press',pull:'db_row'},
 const SLOT_T={lower:i=>i===1?'hinge':'lower',press:()=>'press',pull:()=>'pull'};
 const TM_MAP={seal_row:['bench',.6],back_sq:['squat',1],zercher:['squat',.85],front_sq:['squat',.85],dl:['dl',1],rdl:['dl',.7],bench:['bench',1],incline:['bench',.85],ohp:['bench',.65]};
 const DEF_W={kb_ss:35,kb_fsq:35,kb_cp:53,kb_row:53,cs_row:53,cs_row1:70,pullup:0,chinup:0,ring_row:1,pushup:1,bw_ss:1};
-const WARM=['Goblet squat hold, pry side to side — 45 s','Halos — 5 each way','Bear crawl forward and back — 30 s','Turkish get-up — 1 each side','Light swings — 2 × 10'];
+const WARM=['Goblet squat hold, pry side to side — 45 s','Halos — 5 each way','Bear crawl forward and back — 30 s','Turkish get-up — 1 each side','Light two-handed swings — 2 × 10'];
 
-function fresh(){const s={v:5,s:{tm:{squat:390,bench:250,dl:395},bw:200,bar:45,count:15,mode:'home',hw:15,hrest:60,hr:5,hmode:'SkiErg',restMain:150,restAcc:90,prep:10,cx:CX0.map(c=>({...c.s}))},
+function fresh(){const s={v:5,s:{tm:{squat:390,bench:250,dl:395},bw:200,bar:45,count:15,mode:'home',hw:15,hrest:60,hr:5,hmode:'SkiErg',restMain:150,restAcc:90,restRep:15,restBase:15,restPlus:120,restSingle:60,restLad:90,prep:10,cx:CX0.map(c=>({...c.s}))},
   prog:{},cx:{i:0,n:0,inst:1,sess:[],away:0},hist:[],log:[],tlog:[],easy:[],held:0,arms:{w:65},draft:null,last:null,msg:null};
   for(const k of ['tide.v4','tide.v2']){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(!o)continue;
     const tm=o.s&&o.s.tm||(o.settings&&o.settings.e1rm&&{squat:o.settings.e1rm.squat,bench:o.settings.e1rm.bench,dl:o.settings.e1rm.deadlift});
@@ -108,6 +116,7 @@ function fresh(){const s={v:5,s:{tm:{squat:390,bench:250,dl:395},bw:200,bar:45,c
   return s}
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||st.v!==5)st=fresh();
+if(st.s.restRep==null)Object.assign(st.s,{restRep:15,restBase:15,restPlus:120,restSingle:60,restLad:90});
 if(st.s.cx[0].pull==='ring_row'){st.s.cx[0].pull='seal_row';st.draft=null}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
@@ -148,6 +157,18 @@ function ladders(L,d){const cs=x=>x.map(String);let lad;
   if(d.back)lad=lad.map(a=>a.filter(x=>x!=='+')).filter(a=>a.length);
   if(L.test&&L.type==='lower'){const a=lad[lad.length-1];a[a.length-1]+='+'}
   return lad}
+/* the session as a list of steps, in order; L.dn[i] marks step i done */
+function steps(L,d){const S=[];
+  if(L.type==='hinge')for(let i=0;i<L.singles;i++)S.push({k:'s',r:1,lab:'Single'});
+  else ladders(L,d).forEach((a,li)=>a.forEach((x,j)=>S.push({k:x==='+'?'plus':x.includes('+')?'test':'r',r:parseInt(x,10)||0,first:j===0&&li>0,lab:x==='+'?'+ set':x.includes('+')?`${parseInt(x,10)}+ test`:`${x} rep${x==='1'?'':'s'}`})));
+  if(L.heavy)S.push({k:'heavy',lab:`Heavy single · ${L.heavy.pct}%`});
+  if(L.test&&L.type==='hinge')S.push({k:'htest',lab:`Test · ${L.test.pct}%`});
+  return S}
+const isDone=(L,S,i)=>{const s=S[i];if(s.k==='plus')return L.plus!=='';if(s.k==='test'||s.k==='htest')return !!(L.test&&L.test.reps!=='');if(s.k==='heavy')return !!L.heavy.done;return !!(L.dn||[])[i]};
+/* rest after step i: 15 s per rep + 15 s (min 30); full rest before a + set, test or heavy single */
+function restAfter(S,i){const nx=S[i+1],s=st.s;if(!nx)return 0;
+  if(['plus','test','heavy','htest'].includes(nx.k))return +s.restPlus;if(nx.first)return +s.restLad;if(S[i].k==='s')return +s.restSingle;
+  return Math.max(30,+s.restBase+ +s.restRep*S[i].r)}
 /* next load for a coarse lift: move up once the predicted rep max at the next load reaches 4 */
 function coarseNext(ex,w,rm){const i=imp(ex);if(i==='bw')return rm>=16?{w:w+1,rm:null}:null;
   const nx=nextW(ex,w,EX[ex][1]);if(nx==null)return null;const e=loadOf(ex,w)*(1+rm/30),rn=30*(e/loadOf(ex,nx)-1);return rn>=4?{w:nx,rm:Math.floor(rn)}:null}
@@ -201,13 +222,12 @@ function setMode(m){const was=st.s.mode;if(was===m)return;st.s.mode=m;st.draft=n
 /* ---------- views ---------- */
 let tab='today';
 function progBar(n,peak){return `<div class="prog" aria-label="Session ${n} of ${N()}">${[...Array(N())].map((_,i)=>`<i class="${i<n?'d':i===n?'n':''}${heavyAt().includes(i+1)||i+1===N()?' h':''}"></i>`).join('')}</div>`}
-function liftHTML(L,li,d){const u=per(L.ex)?' per side':'',x=EX[L.ex];let h=`<div class="blk"><div class="row sp"><div class="ex"><b>${esc(x[0])}</b></div><button class="btn alt sm" data-rest="${L.type==='hinge'||imp(L.ex)==='bb'?st.s.restMain:st.s.restAcc}">Rest</button></div>`;
+function liftHTML(L,li,d){const u=per(L.ex)?' per side':'',x=EX[L.ex];let h=`<div class="blk"><div class="row sp"><div class="ex"><b>${esc(x[0])}</b></div><button class="btn sm" data-guide="${li}">${steps(L,d).some((_,i)=>isDone(L,steps(L,d),i))?'Resume':'Start'}</button></div>`;
   const lads=L.type==='hinge'?null:ladders(L,d),opn=lads&&lads.some(a=>a.includes('+'));
   const sch=L.type==='hinge'?`${L.singles} singles${L.test?', then the test':''}`:lads.map(a=>a.join('-')).join(', then ')+(L.test&&L.type==='lower'?' · last rung is the test':'')+(coarse(L.ex)&&L.type!=='lower'&&!d.red?` · rep max here ≈ ${rmOf(L.ex,L.type)}`:'');
   h+=`<div class="sch">${esc(sch)}${u}${opn?' · + = as many as you can, stop with 2 left':''}</div>`;
   h+=`<div class="wt"><label>${unit(L.ex)}<input inputmode="decimal" data-w="${li}" value="${esc(L.w)}"></label><span class="pl">${imp(L.ex)==='bb'&&+L.w?esc(plates(+L.w)):imp(L.ex)==='bw'&&x[4]?esc(x[4]):''}</span></div>`;
-  if(L.type==='hinge'){h+=`<div class="rungs">${[...Array(L.singles)].map(()=>'<span>1</span>').join('')}</div>`}
-  else h+=`<div class="rungs">${lads.map(a=>a.map(x=>`<span class="${x.includes('+')?'p':''}">${x}</span>`).join('')).join('<span style="background:none;padding:6px 2px">·</span>')}</div>`;
+  {const S=steps(L,d);h+=`<div class="rungs">${S.map((st2,i)=>`${st2.first?'<span style="padding:6px 2px;opacity:.5">·</span>':''}<button data-chip="${li}:${i}" class="${['plus','test'].includes(st2.k)?'p':''}${isDone(L,S,i)?' ok':''}" aria-label="${esc(st2.lab)}${isDone(L,S,i)?', done':''}">${st2.k==='s'?'1':st2.k==='heavy'?'H':st2.k==='htest'?'T':st2.k==='plus'?'+':st2.k==='test'?st2.r+'+':st2.r}</button>`).join('')}</div>`}
   if(opn)h+=`<div class="wt"><label>+ set reps${u}<input inputmode="numeric" data-plus="${li}" value="${esc(L.plus)}"></label><span class="pl">${coarse(L.ex)?'Sets the next ladder and when to move up':'12 or more: load goes up next time'}</span></div>`;
   if(L.type==='lower'&&d.home&&!L.test)h+=`<label class="chk"><input type="checkbox" data-fast="${li}" ${L.fast?'checked':''}> The 5 felt fast${(prog(L.ex).jump||0)<5?' (load can go up again after 5 sessions at this weight)':' — add weight next time'}</label>`;
   if(L.heavy)h+=`<div class="note">Then one heavier single at ${L.heavy.pct}%: <b>${L.heavy.w} lb</b> (${esc(plates(L.heavy.w))}). Full rest first.</div><label class="chk"><input type="checkbox" data-hv="${li}" ${L.heavy.done?'checked':''}> Done</label><label class="chk"><input type="checkbox" data-hs="${li}" ${L.heavy.slow?'checked':''}> It was slow or a grind</label>`;
@@ -265,7 +285,7 @@ function vSetup(){const s=st.s,opt=(type,cur)=>Object.keys(EX).filter(k=>EX[k][1
   ${CX0.map((c,i)=>`<div class="blk"><span class="lab">${esc(c.n.toUpperCase())}</span><div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['lower','press','pull'].map(k=>`<label>${k[0].toUpperCase()+k.slice(1)}<select id="cx${i}_${k}">${opt(SLOT_T[k](i),s.cx[i][k])}</select></label>`).join('')}</div></div>`).join('')}</div>
   <div class="card"><h3>Maxes and session count</h3><p class="mut">Barbell lifts start from these until a test replaces them: hinge 75%, squats 72%. Zercher and front squat use 85% of the squat max, overhead press 65% of the bench.</p>
   <div class="g2"><label>Squat max<input inputmode="decimal" id="tm_squat" value="${s.tm.squat}"></label><label>Bench max<input inputmode="decimal" id="tm_bench" value="${s.tm.bench}"></label><label>Deadlift max<input inputmode="decimal" id="tm_dl" value="${s.tm.dl}"></label><label>Bodyweight lb<input inputmode="decimal" id="bw" value="${s.bw}"></label><label>Bar lb<input inputmode="decimal" id="bar" value="${s.bar}"></label><label>Sessions per complex (12–20)<input inputmode="numeric" id="count" value="${N()}"></label></div></div>
-  <div class="card"><h3>Finisher, rest and timer</h3><div class="g2"><label>Finisher rounds<input inputmode="numeric" id="hr" value="${s.hr}"></label><label>Machine<input id="hmode" value="${esc(s.hmode)}"></label><label>Work seconds (15–30)<input inputmode="numeric" id="hw" value="${s.hw}"></label><label>Easy seconds<input inputmode="numeric" id="hrest" value="${s.hrest}"></label><label>Rest, barbell (s)<input inputmode="numeric" id="restMain" value="${s.restMain}"></label><label>Rest, other (s)<input inputmode="numeric" id="restAcc" value="${s.restAcc}"></label><label>Finisher prep (s)<input inputmode="numeric" id="prep" value="${s.prep}"></label></div>
+  <div class="card"><h3>Finisher, rest and timer</h3><div class="g2"><label>Finisher rounds<input inputmode="numeric" id="hr" value="${s.hr}"></label><label>Machine<input id="hmode" value="${esc(s.hmode)}"></label><label>Work seconds (15–30)<input inputmode="numeric" id="hw" value="${s.hw}"></label><label>Easy seconds<input inputmode="numeric" id="hrest" value="${s.hrest}"></label><label>Rest per rep in the last rung (s)<input inputmode="numeric" id="restRep" value="${s.restRep}"></label><label>Plus base rest (s)<input inputmode="numeric" id="restBase" value="${s.restBase}"></label><label>Rest before a + set, test or heavy single (s)<input inputmode="numeric" id="restPlus" value="${s.restPlus}"></label><label>Rest between singles (s)<input inputmode="numeric" id="restSingle" value="${s.restSingle}"></label><label>Rest before a second ladder (s)<input inputmode="numeric" id="restLad" value="${s.restLad}"></label><label>Finisher prep (s)<input inputmode="numeric" id="prep" value="${s.prep}"></label></div>
   <button class="btn" data-act="saveset" style="margin-top:12px">Save setup</button></div>
   <div class="card"><h3>Backup</h3><p class="mut">Copy your data to keep it safe, or paste a backup to restore it. Earlier Tide versions' data stays on this device untouched.</p><textarea id="bk" aria-label="Backup text"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn sm" data-act="exp">Copy backup</button><button class="btn alt sm" data-act="imp">Restore pasted backup</button><button class="btn alt sm" data-act="resetask">Erase everything</button></div><div id="rsx"></div><p class="mut" style="margin-top:10px">Tide ${VER}</p></div>`}
@@ -278,12 +298,38 @@ const figRO=new ResizeObserver(()=>drawFigs());figRO.observe($('app'));
 /* ---------- timer ---------- */
 let T=null,tick=null,ac=null,wl=null;
 function beep(f=880,d=.18){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function startTimer(ph){stopTimer();T={ph,i:0,end:Date.now()+ph[0].s*1000};$('tbar').hidden=false;beep(660);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>wl=x,()=>{})}catch(e){}
+function startTimer(ph){stopTimer();if(G)gStop();T={ph,i:0,end:Date.now()+ph[0].s*1000};$('tbar').hidden=false;beep(660);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>wl=x,()=>{})}catch(e){}
   const step=()=>{if(!T)return;let rem=Math.ceil((T.end-Date.now())/1000);
     if(rem<=0){T.i++;if(T.i>=T.ph.length){beep(660,.7);stopTimer();toast('Done');return}T.end=Date.now()+T.ph[T.i].s*1000;rem=T.ph[T.i].s;beep(T.ph[T.i].work?990:520,.3)}else if(rem<=3)beep(740,.08);
     const p=T.ph[T.i];$('tlab').textContent=p.label;$('ttime').textContent=`${Math.floor(rem/60)}:${String(rem%60).padStart(2,'0')}`;$('tbar').classList.toggle('work',!!p.work)};step();tick=setInterval(step,1000)}
 function stopTimer(){clearInterval(tick);tick=null;T=null;$('tbar').hidden=true;try{wl&&wl.release()}catch(e){}wl=null}
 $('tstop').onclick=stopTimer;
+
+/* ---------- guided ladder: one tap per set; the tap records the set and starts the right rest ---------- */
+let G=null,gt=null;const fmt=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
+function gStart(li){stopTimer();const d=st.draft,L=d.lifts[li],S=steps(L,d),i=S.findIndex((_,k)=>!isDone(L,S,k));
+  if(i<0){G={li,ph:'next'}}else G={li,i,ph:'work'};document.body.classList.add('guided');try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>wl=x,()=>{})}catch(e){}
+  clearInterval(gt);gt=setInterval(gTick,250);gDraw()}
+function gStop(){G=null;clearInterval(gt);gt=null;$('gbar').hidden=true;document.body.classList.remove('guided');try{wl&&wl.release()}catch(e){}wl=null}
+function gTick(){if(!G||G.ph!=='rest')return;const rem=Math.ceil((G.end-Date.now())/1000);
+  if(rem<=0){G.ph='work';beep(990,.35);gDraw();return}if(rem<=3&&rem!==G.lb){G.lb=rem;beep(740,.08)}const e=$('gt');if(e)e.textContent=fmt(rem)}
+function gDraw(){const b=$('gbar');if(!G||!st.draft){gStop();return}const d=st.draft,L=d.lifts[G.li],nm=EX[L.ex][0];b.hidden=false;b.className=G.ph;let h='';
+  if(G.ph==='next'){const nx=d.lifts.findIndex((M,k)=>k>G.li&&steps(M,d).some((_,i)=>!isDone(M,steps(M,d),i)));
+    h=`<div class="gl">${esc(nm)}: all sets done</div><div class="gb">${nx<0?'Lifts done':esc(EX[d.lifts[nx].ex][0])}</div><div class="ga">${nx<0?'':`<button class="btn hot" data-g="go" data-li="${nx}">Start next lift</button>`}<button class="btn alt" data-g="stop">Close</button></div>`}
+  else{const S=steps(L,d),s=S[G.i],w=s.k==='heavy'?L.heavy.w:s.k==='htest'?L.test.w:L.w,load=imp(L.ex)==='bb'&&+w?`${w} lb · ${plates(+w)}`:wtxt(L.ex,w),u=per(L.ex)?' per side':'';
+    if(G.ph==='rest')h=`<div class="gl">${esc(nm)} · rest · next: ${esc(s.lab)}${u}</div><div class="gb" id="gt">${fmt(Math.max(0,Math.ceil((G.end-Date.now())/1000)))}</div><div class="ga"><button class="btn alt" data-g="skip">Skip rest</button><button class="btn alt" data-g="stop">Stop</button></div>`;
+    else{const ask=['plus','test','htest'].includes(s.k);
+      h=`<div class="gl">${esc(nm)} · set ${G.i+1} of ${S.length} · ${esc(load)}</div><div class="gb">${esc(s.lab)}${u}</div>${ask?`<input id="gin" inputmode="numeric" placeholder="reps" aria-label="Reps done">`:''}
+      <div class="ga"><button class="btn hot" data-g="done">${ask?'Save reps':'Done'}</button><button class="btn alt" data-g="stop">Stop</button></div>${ask?'<div class="gl">As many as you can, stopping with 2 left.</div>':''}`}}
+  b.innerHTML=`<div class="gw">${h}</div>`}
+function gDone(){const d=st.draft,L=d.lifts[G.li],S=steps(L,d),s=S[G.i];
+  if(['plus','test','htest'].includes(s.k)){const v=parseInt(($('gin')||{}).value,10);if(!(v>0)){$('gin').focus();return}if(s.k==='plus')L.plus=String(v);else L.test.reps=String(v)}
+  if(s.k==='heavy')L.heavy.done=true;(L.dn=L.dn||[])[G.i]=true;save();
+  const nx=S.findIndex((_,k)=>k>G.i&&!isDone(L,S,k));
+  if(nx<0)G={li:G.li,ph:'next'};else{G={li:G.li,i:nx,ph:'rest',end:Date.now()+restAfter(S,nx-1)*1000};beep(520,.15)}
+  render();gDraw()}
+$('gbar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!G)return;const g=t.dataset.g;
+  if(g==='done')gDone();else if(g==='skip'){G.ph='work';gDraw()}else if(g==='stop')gStop();else if(g==='go')gStart(+t.dataset.li)});
 
 /* ---------- events ---------- */
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();window.scrollTo(0,0)}};
@@ -296,19 +342,22 @@ $('app').addEventListener('change',e=>{const t=e.target,d=st.draft,D=t.dataset;i
   if(D.wu!=null)d.warm[+D.wu]=t.checked;else if(D.fast!=null)d.lifts[+D.fast].fast=t.checked;else if(D.hv!=null)d.lifts[+D.hv].heavy.done=t.checked;else if(D.hs!=null)d.lifts[+D.hs].heavy.slow=t.checked;
   else if(D.hh!=null)d.hiit.held=t.checked;else if(D.opt){d[D.opt].on=t.checked;save();render();return}else if(D.w!=null){save();render();return}save()});
 $('app').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.act;
-  if(t.dataset.rest)startTimer([{s:+t.dataset.rest,label:'Rest'}]);
-  else if(t.dataset.red!=null){const keep=st.draft;st.draft={...build(t.dataset.red==='1'),warm:keep?keep.warm:[]};save();render()}
+  if(t.dataset.guide!=null)gStart(+t.dataset.guide);
+  else if(t.dataset.chip){const [li,i]=t.dataset.chip.split(':').map(Number),L=st.draft.lifts[li],S=steps(L,st.draft),k=S[i].k;
+    if(k==='heavy')L.heavy.done=!L.heavy.done;else if(k==='plus'||k==='test'||k==='htest'){const inp=document.querySelector(k==='plus'?`[data-plus="${li}"]`:`[data-test="${li}"]`);if(inp){inp.focus();return}}
+    else{(L.dn=L.dn||[])[i]=!L.dn[i]}save();render()}
+  else if(t.dataset.red!=null){gStop();const keep=st.draft;st.draft={...build(t.dataset.red==='1'),warm:keep?keep.warm:[]};save();render()}
   else if(t.dataset.mode){setMode(t.dataset.mode);render()}
   else if(a==='hiit'){const n=+st.s.hr,ph=+st.s.prep?[{s:+st.s.prep,label:'Get set'}]:[];for(let i=1;i<=n;i++){ph.push({s:+st.s.hw,label:`Round ${i} of ${n} · hard`,work:1});if(i<n)ph.push({s:+st.s.hrest,label:`Round ${i} of ${n} · easy`})}startTimer(ph)}
   else if(a==='finish'){const d=st.draft,miss=d.lifts.find(L=>L.w===''&&imp(L.ex)!=='bwl');if(miss){$('fmsg').innerHTML=`<span class="warn">Enter a load for ${esc(EX[miss.ex][0])}.</span>`;return}
-    stopTimer();finish();render();window.scrollTo(0,0)}
+    stopTimer();gStop();finish();render();window.scrollTo(0,0)}
   else if(a==='dismiss'){st.last=null;save();render()}else if(a==='msgx'){st.msg=null;save();render()}
   else if(a==='easy'){st.easy.unshift({d:today(),m:Math.max(1,Math.round(num('ezm'))),w:$('ezw').value});save();toast('Easy day logged');render()}
   else if(a==='usesg'){st.s.count=+t.dataset.v;st.draft=null;save();render();toast(`Complexes are now ${st.s.count} sessions`)}
   else if(a==='saveset'){const s=st.s;CX0.forEach((c,i)=>['lower','press','pull'].forEach(k=>{s.cx[i][k]=$(`cx${i}_${k}`).value}));
     s.tm={squat:num('tm_squat'),bench:num('tm_bench'),dl:num('tm_dl')};s.bw=num('bw')||s.bw;s.bar=num('bar')||45;s.count=Math.min(20,Math.max(12,Math.round(num('count'))||15));
     s.hr=Math.max(0,Math.round(num('hr')));s.hmode=$('hmode').value.trim()||'SkiErg';s.hw=Math.min(30,Math.max(15,Math.round(num('hw'))));s.hrest=Math.max(10,Math.round(num('hrest')));
-    s.restMain=Math.max(15,Math.round(num('restMain')));s.restAcc=Math.max(15,Math.round(num('restAcc')));s.prep=Math.max(0,Math.round(num('prep')));st.draft=null;save();render();toast('Setup saved')}
+    for(const k of ['restRep','restBase','restPlus','restSingle','restLad'])s[k]=Math.max(0,Math.round(num(k)));s.prep=Math.max(0,Math.round(num('prep')));st.draft=null;save();render();toast('Setup saved')}
   else if(a==='exp'){const s=JSON.stringify(st);$('bk').value=s;try{navigator.clipboard.writeText(s).then(()=>toast('Backup copied'),()=>toast('Select the text and copy it'))}catch(err){toast('Select the text and copy it')}}
   else if(a==='imp'){try{const x=JSON.parse($('bk').value);if(x&&x.v===5&&x.s&&x.cx){st=x;save();render();toast('Backup restored')}else toast('That is not a Tide v5 backup')}catch(err){toast('That is not a Tide v5 backup')}}
   else if(a==='resetask'){$('rsx').innerHTML='<div class="row" style="margin-top:8px"><span class="warn">Erase all Tide v5 data?</span><button class="btn hot sm" data-act="resetyes">Erase</button></div>'}

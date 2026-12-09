@@ -43,9 +43,11 @@ A dependency-free progressive web app for near-daily strength training in rotati
 
 ## Each session
 
-Warm-up (goblet squat hold with prying, halos, bear crawls, 1 get-up per side, 2 × 10 light swings), the three lifts, then optional: curl + skull crusher on one bar (2 sets each, close to failure; +5 lb when all four reach 12) and a SkiErg finisher (5 rounds, 15–30 s hard / 60 s easy; the work interval rises 5 s after four finishers in a row where every round held 90% of round 1).
+Warm-up (goblet squat hold with prying, halos, bear crawls, 1 get-up per side, 2 × 10 light two-handed swings), the three lifts, then optional: curl + skull crusher on one bar (2 sets each, close to failure; +5 lb when all four reach 12) and a SkiErg finisher (5 rounds, 15–30 s hard / 60 s easy; the work interval rises 5 s after four finishers in a row where every round held 90% of round 1).
 
 - **Off day:** 2-3 only, no + set, 3 singles, no heavy single.
+- **Guided sets:** Start on a lift shows each rung in turn; tap Done when you rack it and the right rest starts on its own (the + set asks for its reps). Each tap marks the set done, so an interrupted session shows where you stopped; rung chips can also be ticked by hand.
+- **Rest scales with the rung:** 15 s per rep just done + 15 s (at least 30 s) — 45 s after a 2, 60 s after a 3, 90 s after a 5; 2:00 before a + set, test or heavy single; 60 s between deadlift singles; 90 s before a second ladder. All adjustable in Setup.
 - **More than 5 days since the last session:** same loads, no + sets or heavy single that day.
 - **Easy days** (Zone 2, walk or ruck, mobility) are logged and don't count.
 
